@@ -1,8 +1,10 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MapPin, Zap, Battery, X, Navigation } from "lucide-react";
+import { MapPin, Zap, Battery, X, Navigation, Maximize2, Minimize2, Plus, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Vehicle, Station } from "@shared/schema";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 
 interface FleetMapProps {
   vehicles: Vehicle[];
@@ -12,159 +14,110 @@ interface FleetMapProps {
   onVehicleSelect?: (vehicleId: string) => void;
 }
 
-interface VehicleMarkerProps {
-  vehicle: Vehicle;
-  x: number;
-  y: number;
-  onClick: () => void;
-  isSelected: boolean;
-}
+const INDIA_CENTER: [number, number] = [20.5937, 78.9629];
 
-function VehicleMarker({ vehicle, x, y, onClick, isSelected }: VehicleMarkerProps) {
-  const batteryLevel = Math.round(vehicle.currentSoc);
-  const isLowBattery = batteryLevel <= 20;
-  const isCharging = vehicle.totalChargingSessions % 5 === 0;
-  
+const INDIAN_CITIES: { name: string; lat: number; lng: number }[] = [
+  { name: "Delhi", lat: 28.6139, lng: 77.2090 },
+  { name: "Mumbai", lat: 19.0760, lng: 72.8777 },
+  { name: "Bangalore", lat: 12.9716, lng: 77.5946 },
+  { name: "Chennai", lat: 13.0827, lng: 80.2707 },
+  { name: "Kolkata", lat: 22.5726, lng: 88.3639 },
+  { name: "Hyderabad", lat: 17.3850, lng: 78.4867 },
+  { name: "Pune", lat: 18.5204, lng: 73.8567 },
+  { name: "Ahmedabad", lat: 23.0225, lng: 72.5714 },
+  { name: "Jaipur", lat: 26.9124, lng: 75.7873 },
+  { name: "Lucknow", lat: 26.8467, lng: 80.9462 },
+];
+
+function createVehicleIcon(isLowBattery: boolean, isCharging: boolean) {
   const markerColor = isCharging ? "#00d4ff" : isLowBattery ? "#ef4444" : "#00d4ff";
-  const size = 10;
   
-  return (
-    <motion.g
-      initial={{ scale: 0, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      whileHover={{ scale: 1.3 }}
-      style={{ cursor: "pointer" }}
-      data-testid={`marker-vehicle-${vehicle.id}`}
-      onClick={(e) => {
-        e.stopPropagation();
-        onClick();
-      }}
-    >
-      <circle
-        cx={x}
-        cy={y}
-        r={20}
-        fill="rgba(0,0,0,0.01)"
-        style={{ cursor: "pointer", pointerEvents: "all" }}
-      />
-      
-      {isLowBattery && (
-        <motion.circle
-          cx={x}
-          cy={y}
-          r={size + 4}
-          fill="none"
-          stroke={markerColor}
-          strokeWidth={1}
-          opacity={0.3}
-          animate={{ r: [size + 4, size + 10, size + 4], opacity: [0.3, 0.1, 0.3] }}
-          transition={{ duration: 2, repeat: Infinity }}
-          style={{ pointerEvents: "none" }}
-        />
-      )}
-      
-      <circle
-        cx={x}
-        cy={y}
-        r={size}
-        fill={markerColor}
-        opacity={0.6}
-        stroke="#0a0f14"
-        strokeWidth={2}
-        style={{ pointerEvents: "none" }}
-      />
-      
-      <circle
-        cx={x}
-        cy={y}
-        r={size - 1}
-        fill="none"
-        stroke="rgba(255,255,255,0.25)"
-        strokeWidth={0.5}
-        style={{ pointerEvents: "none" }}
-      />
-      
-      <g transform={`translate(${x - 3}, ${y - 4})`} style={{ pointerEvents: "none" }}>
-        <path 
-          d="M4 0L1.5 4h1.5l-.8 4L6.5 3H4.5l.5-3z" 
-          fill="#fff"
-          opacity={0.9}
-        />
-      </g>
-      
-      {isSelected && (
-        <circle
-          cx={x}
-          cy={y}
-          r={size + 4}
-          fill="none"
-          stroke="#fff"
-          strokeWidth={1.5}
-          style={{ pointerEvents: "none" }}
-        />
-      )}
-    </motion.g>
-  );
+  return L.divIcon({
+    className: "custom-vehicle-marker",
+    html: `
+      <div class="vehicle-marker ${isLowBattery ? 'low-battery' : ''}" style="
+        width: 20px;
+        height: 20px;
+        background: ${markerColor};
+        opacity: 0.7;
+        border-radius: 50%;
+        border: 2px solid #0a0f14;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 8px ${markerColor}40;
+        cursor: pointer;
+        position: relative;
+      ">
+        <svg width="10" height="10" viewBox="0 0 8 10" fill="white" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+          <path d="M5 0L2 4h1.5l-.8 4L7 3H4.5l.5-3z"/>
+        </svg>
+      </div>
+      ${isLowBattery ? `<div class="pulse-ring" style="
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 30px;
+        height: 30px;
+        border: 1px solid ${markerColor};
+        border-radius: 50%;
+        animation: pulse 2s ease-out infinite;
+        pointer-events: none;
+      "></div>` : ''}
+    `,
+    iconSize: [20, 20],
+    iconAnchor: [10, 10],
+    popupAnchor: [0, -10],
+  });
 }
 
-function VehiclePopup({ vehicle, onClose }: { vehicle: Vehicle; onClose: () => void }) {
+function VehiclePopupContent({ vehicle }: { vehicle: Vehicle }) {
   const batteryLevel = Math.round(vehicle.currentSoc);
   const batteryColor = batteryLevel <= 20 ? "#ef4444" : batteryLevel <= 50 ? "#f97316" : "#10b981";
   const estimatedRange = Math.round(batteryLevel * 0.01 * vehicle.batteryCapacityKwh * vehicle.efficiencyKmPerKwh);
   const isCharging = vehicle.totalChargingSessions % 5 === 0;
 
-  return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.9, y: 10 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.9, y: 10 }}
-      className="absolute z-20 left-1/2 bottom-24 -translate-x-1/2 w-80 bg-black/90 backdrop-blur-xl border border-white/20 rounded-xl overflow-hidden shadow-[0_8px_32px_rgba(0,212,255,0.2)]"
-    >
-      <div className="p-4">
-        <button 
-          onClick={onClose}
-          className="absolute top-3 right-3 w-6 h-6 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors"
-          data-testid="button-popup-close"
-        >
-          <X className="w-3 h-3 text-white" />
-        </button>
-        
-        <div className="flex items-center justify-between mb-3">
-          <div>
-            <h3 className="text-sm font-bold uppercase tracking-wide text-white">{vehicle.registrationNumber}</h3>
-            <p className="text-xs text-cyan-400/70">{vehicle.type}</p>
-          </div>
-          <div className="px-2 py-1 bg-cyan-500/20 border border-cyan-500/40 rounded text-xs font-bold text-cyan-400">
-            {isCharging ? "CHARGING" : "T2"}
-          </div>
+  return `
+    <div style="min-width: 260px; padding: 16px; background: rgba(0,0,0,0.9); border-radius: 12px; border: 1px solid rgba(255,255,255,0.2);">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+        <div>
+          <h3 style="font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: white; margin: 0;">${vehicle.registrationNumber}</h3>
+          <p style="font-size: 12px; color: rgba(0,212,255,0.7); margin: 2px 0 0;">${vehicle.type}</p>
         </div>
-        
-        <div className="grid grid-cols-2 gap-4 text-sm">
-          <div>
-            <p className="text-white/50 text-xs uppercase tracking-wider mb-1">Battery</p>
-            <p className="font-bold" style={{ color: batteryColor }}>{batteryLevel}%</p>
-          </div>
-          <div>
-            <p className="text-white/50 text-xs uppercase tracking-wider mb-1">Range</p>
-            <p className="text-white font-bold">{estimatedRange} km</p>
-          </div>
+        <div style="padding: 4px 8px; background: rgba(0,212,255,0.2); border: 1px solid rgba(0,212,255,0.4); border-radius: 4px; font-size: 11px; font-weight: 700; color: #00d4ff;">
+          ${isCharging ? "CHARGING" : "ACTIVE"}
         </div>
-        
-        <button 
-          className="w-full mt-4 px-4 py-2.5 bg-cyan-500 hover:bg-cyan-400 rounded-lg text-xs font-semibold uppercase tracking-wider text-white flex items-center justify-center gap-2 transition-colors"
-          data-testid="button-popup-find-charger"
-        >
-          <Navigation className="w-4 h-4" />
-          Navigate to Nearest Charger
-        </button>
       </div>
-    </motion.div>
-  );
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div>
+          <p style="color: rgba(255,255,255,0.5); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 4px;">Battery</p>
+          <p style="font-weight: 700; color: ${batteryColor}; margin: 0;">${batteryLevel}%</p>
+        </div>
+        <div>
+          <p style="color: rgba(255,255,255,0.5); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 4px;">Range</p>
+          <p style="font-weight: 700; color: white; margin: 0;">${estimatedRange} km</p>
+        </div>
+      </div>
+      
+      <button style="width: 100%; margin-top: 16px; padding: 10px 16px; background: #00d4ff; border: none; border-radius: 8px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+        </svg>
+        Navigate to Nearest Charger
+      </button>
+    </div>
+  `;
 }
 
 export function FleetMap({ vehicles, filter = "all", onFilterChange, onVehicleSelect }: FleetMapProps) {
-  const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
   const [activeFilter, setActiveFilter] = useState(filter);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const markersRef = useRef<L.Marker[]>([]);
 
   const filteredVehicles = useMemo(() => {
     switch (activeFilter) {
@@ -190,22 +143,160 @@ export function FleetMap({ vehicles, filter = "all", onFilterChange, onVehicleSe
     
     return filteredVehicles.map((v) => {
       const hash = hashCode(v.id);
-      const x = 80 + (hash % 720);
-      const y = 80 + ((hash >> 8) % 380);
-      return { vehicle: v, x, y };
+      const cityIndex = hash % INDIAN_CITIES.length;
+      const city = INDIAN_CITIES[cityIndex];
+      
+      const latOffset = ((hash % 100) - 50) / 100;
+      const lngOffset = (((hash >> 8) % 100) - 50) / 100;
+      
+      return {
+        vehicle: v,
+        lat: city.lat + latOffset,
+        lng: city.lng + lngOffset,
+      };
     });
   }, [filteredVehicles]);
 
-  const selectedVehicle = vehicles.find(v => v.id === selectedVehicleId);
+  useEffect(() => {
+    if (!mapContainerRef.current || mapRef.current) return;
+
+    const map = L.map(mapContainerRef.current, {
+      center: INDIA_CENTER,
+      zoom: 5,
+      zoomControl: false,
+      attributionControl: true,
+      minZoom: 4,
+      maxZoom: 18,
+    });
+
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+      attribution: '&copy; <a href="https://carto.com/">CARTO</a>',
+    }).addTo(map);
+
+    mapRef.current = map;
+
+    return () => {
+      map.remove();
+      mapRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!mapRef.current) return;
+
+    markersRef.current.forEach(marker => marker.remove());
+    markersRef.current = [];
+
+    vehiclePositions.forEach(({ vehicle, lat, lng }) => {
+      const isLowBattery = vehicle.currentSoc <= 20;
+      const isCharging = vehicle.totalChargingSessions % 5 === 0;
+      
+      const marker = L.marker([lat, lng], {
+        icon: createVehicleIcon(isLowBattery, isCharging),
+      });
+
+      marker.bindPopup(VehiclePopupContent({ vehicle }), {
+        className: 'custom-popup',
+        closeButton: false,
+        maxWidth: 300,
+      });
+
+      marker.on('click', () => {
+        onVehicleSelect?.(vehicle.id);
+      });
+
+      marker.addTo(mapRef.current!);
+      markersRef.current.push(marker);
+    });
+  }, [vehiclePositions, onVehicleSelect]);
+
+  useEffect(() => {
+    if (mapRef.current) {
+      setTimeout(() => {
+        mapRef.current?.invalidateSize();
+      }, 100);
+    }
+  }, [isFullscreen]);
 
   const handleFilterChange = (newFilter: "all" | "low-battery" | "charging") => {
     setActiveFilter(newFilter);
     onFilterChange?.(newFilter);
   };
 
+  const handleZoomIn = () => {
+    mapRef.current?.zoomIn();
+  };
+
+  const handleZoomOut = () => {
+    mapRef.current?.zoomOut();
+  };
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement && containerRef.current) {
+      containerRef.current.requestFullscreen();
+      setIsFullscreen(true);
+    } else if (document.fullscreenElement) {
+      document.exitFullscreen();
+      setIsFullscreen(false);
+    }
+  };
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+    
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    return () => document.removeEventListener("fullscreenchange", handleFullscreenChange);
+  }, []);
+
   return (
-    <div className="relative w-full h-[550px] rounded-xl overflow-hidden">
-      <div className="absolute top-4 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-4">
+    <div 
+      ref={containerRef}
+      className={cn(
+        "relative w-full rounded-xl overflow-hidden",
+        isFullscreen ? "h-screen" : "h-[550px]"
+      )}
+    >
+      <style>{`
+        .leaflet-container {
+          background: #0a0f14;
+          font-family: inherit;
+        }
+        .leaflet-popup-content-wrapper {
+          background: transparent !important;
+          box-shadow: none !important;
+          padding: 0 !important;
+          border-radius: 0 !important;
+        }
+        .leaflet-popup-content {
+          margin: 0 !important;
+        }
+        .leaflet-popup-tip-container {
+          display: none !important;
+        }
+        .leaflet-control-attribution {
+          background: rgba(0,0,0,0.6) !important;
+          color: rgba(255,255,255,0.5) !important;
+          font-size: 10px !important;
+        }
+        .leaflet-control-attribution a {
+          color: rgba(0,212,255,0.7) !important;
+        }
+        .custom-popup .leaflet-popup-close-button {
+          display: none;
+        }
+        @keyframes pulse {
+          0% { transform: translate(-50%, -50%) scale(1); opacity: 0.4; }
+          100% { transform: translate(-50%, -50%) scale(2); opacity: 0; }
+        }
+        .custom-vehicle-marker {
+          background: transparent !important;
+          border: none !important;
+        }
+      `}</style>
+
+      <div className="absolute top-4 left-4 right-4 z-[1000] flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2 p-2 bg-black/60 backdrop-blur-md border border-white/10 rounded-lg">
           {(["all", "low-battery", "charging"] as const).map((f) => (
             <button
@@ -226,133 +317,29 @@ export function FleetMap({ vehicles, filter = "all", onFilterChange, onVehicleSe
           ))}
         </div>
         
-        <div className="flex items-center gap-2 px-3 py-2 bg-black/60 backdrop-blur-md border border-white/10 rounded-lg">
-          <motion.span 
-            className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#00d4ff]"
-            animate={{ opacity: [1, 0.4, 1], scale: [1, 0.8, 1] }}
-            transition={{ duration: 1.5, repeat: Infinity }}
-          />
-          <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Live</span>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 px-3 py-2 bg-black/60 backdrop-blur-md border border-white/10 rounded-lg">
+            <motion.span 
+              className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#00d4ff]"
+              animate={{ opacity: [1, 0.4, 1], scale: [1, 0.8, 1] }}
+              transition={{ duration: 1.5, repeat: Infinity }}
+            />
+            <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Live</span>
+          </div>
+          
+          <button
+            onClick={toggleFullscreen}
+            className="w-10 h-10 bg-black/60 backdrop-blur-md border border-white/10 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:border-white/30 transition-colors"
+            data-testid="button-fullscreen"
+          >
+            {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+          </button>
         </div>
       </div>
 
-      <svg 
-        viewBox="0 0 900 550" 
-        className="w-full h-full"
-        preserveAspectRatio="xMidYMid slice"
-      >
-        <defs>
-          <linearGradient id="mapGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#0a0f14" />
-            <stop offset="50%" stopColor="#0d1318" />
-            <stop offset="100%" stopColor="#0a1015" />
-          </linearGradient>
-          
-          <pattern id="gridPattern" width="60" height="60" patternUnits="userSpaceOnUse">
-            <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#1e2a35" strokeWidth="0.8" />
-          </pattern>
-          
-          <filter id="mapGlow">
-            <feGaussianBlur stdDeviation="2" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-        
-        <rect width="100%" height="100%" fill="url(#mapGradient)" />
-        
-        <rect width="100%" height="100%" fill="url(#gridPattern)" opacity="0.5" />
-        
-        <g stroke="#2a3a4a" strokeWidth="3" opacity="0.7">
-          <path d="M 0 180 Q 200 200 400 180 T 900 200" fill="none" />
-          <path d="M 0 350 Q 300 330 500 350 T 900 340" fill="none" />
-          <path d="M 200 0 Q 220 150 200 300 T 220 550" fill="none" />
-          <path d="M 450 0 Q 430 200 450 350 T 440 550" fill="none" />
-          <path d="M 700 0 Q 720 180 700 350 T 710 550" fill="none" />
-        </g>
-        
-        <g stroke="#2a3a4a" strokeWidth="1" opacity="0.5">
-          <path d="M 0 100 L 300 90 Q 400 85 500 100 L 900 95" fill="none" />
-          <path d="M 0 450 L 250 460 Q 450 470 650 455 L 900 460" fill="none" />
-          <path d="M 100 0 L 90 200 Q 85 350 100 550" fill="none" />
-          <path d="M 350 0 L 360 150 Q 365 300 350 550" fill="none" />
-          <path d="M 580 0 L 570 200 Q 575 400 590 550" fill="none" />
-          <path d="M 800 0 L 810 180 Q 805 350 820 550" fill="none" />
-        </g>
-        
-        <g fill="#121a22" opacity="0.8">
-          <rect x="50" y="50" width="80" height="60" rx="2" />
-          <rect x="160" y="80" width="50" height="40" rx="2" />
-          <rect x="250" y="40" width="100" height="80" rx="2" />
-          <rect x="380" y="60" width="60" height="50" rx="2" />
-          <rect x="500" y="30" width="90" height="70" rx="2" />
-          <rect x="620" y="50" width="70" height="60" rx="2" />
-          <rect x="750" y="40" width="100" height="80" rx="2" />
-          
-          <rect x="30" y="220" width="120" height="90" rx="2" />
-          <rect x="180" y="250" width="80" height="60" rx="2" />
-          <rect x="300" y="200" width="100" height="100" rx="2" />
-          <rect x="440" y="230" width="70" height="80" rx="2" />
-          <rect x="550" y="210" width="110" height="90" rx="2" />
-          <rect x="700" y="240" width="90" height="70" rx="2" />
-          <rect x="820" y="200" width="60" height="100" rx="2" />
-          
-          <rect x="60" y="400" width="100" height="80" rx="2" />
-          <rect x="200" y="420" width="80" height="60" rx="2" />
-          <rect x="320" y="380" width="90" height="100" rx="2" />
-          <rect x="460" y="410" width="100" height="80" rx="2" />
-          <rect x="600" y="390" width="80" height="90" rx="2" />
-          <rect x="720" y="420" width="110" height="70" rx="2" />
-          <rect x="850" y="400" width="40" height="80" rx="2" />
-        </g>
-        
-        <g stroke="#3a4a5a" strokeWidth="0.5" opacity="0.3">
-          <rect x="52" y="52" width="76" height="56" rx="1" fill="none" />
-          <rect x="252" y="42" width="96" height="76" rx="1" fill="none" />
-          <rect x="502" y="32" width="86" height="66" rx="1" fill="none" />
-          <rect x="752" y="42" width="96" height="76" rx="1" fill="none" />
-          <rect x="302" y="202" width="96" height="96" rx="1" fill="none" />
-          <rect x="552" y="212" width="106" height="86" rx="1" fill="none" />
-          <rect x="322" y="382" width="86" height="96" rx="1" fill="none" />
-          <rect x="602" y="392" width="76" height="86" rx="1" fill="none" />
-        </g>
-        
-        {vehiclePositions.map(({ vehicle, x, y }) => (
-          <VehicleMarker
-            key={vehicle.id}
-            vehicle={vehicle}
-            x={x}
-            y={y}
-            onClick={() => {
-              setSelectedVehicleId(vehicle.id);
-              onVehicleSelect?.(vehicle.id);
-            }}
-            isSelected={selectedVehicleId === vehicle.id}
-          />
-        ))}
-        
-        <g opacity="0.5">
-          <text x="120" y="75" fill="#4a6a7a" fontSize="8" fontWeight="500" letterSpacing="1">DISTRICT A</text>
-          <text x="550" y="55" fill="#4a6a7a" fontSize="8" fontWeight="500" letterSpacing="1">SECTOR 12</text>
-          <text x="350" y="260" fill="#4a6a7a" fontSize="8" fontWeight="500" letterSpacing="1">CENTRAL</text>
-          <text x="650" y="260" fill="#4a6a7a" fontSize="8" fontWeight="500" letterSpacing="1">TECH PARK</text>
-          <text x="180" y="445" fill="#4a6a7a" fontSize="8" fontWeight="500" letterSpacing="1">MARINA</text>
-          <text x="500" y="430" fill="#4a6a7a" fontSize="8" fontWeight="500" letterSpacing="1">INDUSTRIAL</text>
-        </g>
-      </svg>
-
-      <AnimatePresence>
-        {selectedVehicle && (
-          <VehiclePopup 
-            vehicle={selectedVehicle} 
-            onClose={() => setSelectedVehicleId(null)} 
-          />
-        )}
-      </AnimatePresence>
+      <div ref={mapContainerRef} className="w-full h-full" data-testid="map-container" />
       
-      <div className="absolute bottom-4 left-4 px-4 py-2 bg-black/60 backdrop-blur-md border border-white/10 rounded-lg">
+      <div className="absolute bottom-4 left-4 px-4 py-2 bg-black/60 backdrop-blur-md border border-white/10 rounded-lg z-[1000]">
         <div className="flex items-center gap-3">
           <MapPin className="w-4 h-4 text-cyan-400" />
           <span className="text-xs text-white/80 font-medium">
@@ -360,19 +347,21 @@ export function FleetMap({ vehicles, filter = "all", onFilterChange, onVehicleSe
           </span>
         </div>
       </div>
-      
-      <div className="absolute bottom-4 right-4 flex gap-2">
+
+      <div className="absolute bottom-4 right-4 flex flex-col gap-2 z-[1000]">
         <button 
+          onClick={handleZoomIn}
           className="w-10 h-10 bg-black/60 backdrop-blur-md border border-white/10 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:border-white/30 transition-colors"
           data-testid="button-zoom-in"
         >
-          <span className="text-lg font-light">+</span>
+          <Plus className="w-4 h-4" />
         </button>
         <button 
+          onClick={handleZoomOut}
           className="w-10 h-10 bg-black/60 backdrop-blur-md border border-white/10 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:border-white/30 transition-colors"
           data-testid="button-zoom-out"
         >
-          <span className="text-lg font-light">−</span>
+          <Minus className="w-4 h-4" />
         </button>
       </div>
     </div>
