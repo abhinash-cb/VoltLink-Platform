@@ -93,10 +93,16 @@ Preferred communication style: Simple, everyday language.
 
 ### New Components (January 2026)
 - **VehicleCard** (`client/src/components/ui/vehicle-card.tsx`) - Glassmorphism vehicle card with battery indicator, status badges, and action buttons
-- **FleetMap** (`client/src/components/ui/fleet-map.tsx`) - Dark-themed SVG map with color-coded vehicle markers, filter controls, and vehicle popups
+- **FleetMap** (`client/src/components/ui/fleet-map.tsx`) - Interactive Leaflet map of India with real map tiles (CartoDB dark), custom vehicle markers, zoom/pan controls, fullscreen toggle, and filter options
 - **CriticalAlertsSection** - Shows vehicles with ≤20% battery requiring immediate charging
 - Color palette: Electric cyan (#00d4ff), Red (#ff4444), Green (#00ff88), Orange (#f97316)
 - All components use Lucide icons (no emoji) and include data-testid attributes for testing
+
+### Map Integration
+- **Leaflet.js**: Interactive map library for displaying real India map with dark theme tiles
+- Map Features: zoom in/out, pan, fullscreen toggle, vehicle filters (All, Low Battery, Charging)
+- Vehicle markers positioned near 10 major Indian cities (Delhi, Mumbai, Bangalore, Chennai, Kolkata, Hyderabad, Pune, Ahmedabad, Jaipur, Lucknow)
+- Custom divIcon markers with lightning bolt icons, pulse animation for low battery vehicles
 
 ### Data Models (shared/schema.ts)
 - Station, Charger, Fleet, Vehicle, ChargingSession, GridPricingWindow, EnergyCredit, Recommendation
