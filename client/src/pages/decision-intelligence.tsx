@@ -174,68 +174,110 @@ export default function DecisionIntelligence() {
                         )}
                       </div>
                       
-                      <div className="w-full lg:w-[30%] flex flex-col bg-[#0a1628]/80 backdrop-blur-sm rounded-lg border border-white/10">
-                        <div className="p-4 border-b border-white/10">
-                          <h4 className="text-sm font-semibold text-white mb-3">
-                            Vehicle Snapshot
-                          </h4>
-                          <div className="relative">
-                            <input 
-                              type="text"
-                              placeholder="Search vehicles..."
-                              className="w-full bg-white/5 border border-white/10 rounded px-3 py-2 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-cyan-500/50"
-                              data-testid="input-search-vehicles"
-                            />
+                      <div className="w-full lg:w-[30%] flex flex-col bg-[#0d1f3c] rounded-lg border border-[#1a3a5c]">
+                        <div className="p-4 border-b border-[#1a3a5c]">
+                          <div className="flex items-center justify-between mb-3">
+                            <h4 className="text-sm font-semibold text-white">
+                              Fleet Vehicles
+                            </h4>
+                            <span className="text-[10px] text-[#4a9eff]/70 uppercase tracking-wider">
+                              {vehicles?.length || 0} total
+                            </span>
                           </div>
+                          <input 
+                            type="text"
+                            placeholder="Search vehicles..."
+                            className="w-full bg-[#0a1628] border border-[#1a3a5c] rounded-md px-3 py-2 text-sm text-white placeholder:text-[#4a9eff]/40 focus:outline-none focus:border-[#4a9eff]/50"
+                            data-testid="input-search-vehicles"
+                          />
                         </div>
                         
-                        <div className="grid grid-cols-3 gap-2 px-4 py-2 border-b border-white/10 text-[10px] font-semibold uppercase tracking-wider text-white/50">
-                          <span>Vehicle</span>
-                          <span className="text-center">Battery</span>
-                          <span className="text-right">Range</span>
-                        </div>
-                        
-                        <div className="flex-1 overflow-y-auto max-h-[420px]">
+                        <div className="flex-1 overflow-y-auto max-h-[450px] p-3 space-y-2">
                           {vehiclesLoading ? (
-                            [...Array(6)].map((_, i) => (
-                              <div key={i} className="grid grid-cols-3 gap-2 px-4 py-3 border-b border-white/5 animate-pulse">
-                                <div className="h-4 bg-white/10 rounded w-20" />
-                                <div className="h-4 bg-white/10 rounded w-12 mx-auto" />
-                                <div className="h-4 bg-white/10 rounded w-14 ml-auto" />
+                            [...Array(4)].map((_, i) => (
+                              <div key={i} className="bg-[#0a1628] rounded-lg p-3 animate-pulse">
+                                <div className="flex gap-3">
+                                  <div className="w-16 h-10 bg-[#1a3a5c] rounded" />
+                                  <div className="flex-1 space-y-2">
+                                    <div className="h-3 bg-[#1a3a5c] rounded w-24" />
+                                    <div className="h-2 bg-[#1a3a5c] rounded w-16" />
+                                  </div>
+                                </div>
                               </div>
                             ))
                           ) : (
                             [...(vehicles || [])]
                               .sort((a, b) => a.currentSoc - b.currentSoc)
                               .map(vehicle => {
-                                const batteryColor = vehicle.currentSoc <= 20 
-                                  ? "bg-red-500" 
-                                  : vehicle.currentSoc <= 50 
-                                    ? "bg-orange-500" 
-                                    : "bg-emerald-500";
                                 const isSelected = selectedVehicleId === vehicle.id.toString();
                                 const estimatedRange = Math.round((vehicle.currentSoc / 100) * vehicle.batteryCapacityKwh * vehicle.efficiencyKmPerKwh);
+                                const batteryColor = vehicle.currentSoc <= 20 
+                                  ? "#ff4444" 
+                                  : vehicle.currentSoc <= 50 
+                                    ? "#f97316" 
+                                    : "#00ff88";
+                                
+                                const vehicleImages: Record<string, string> = {
+                                  "Tata Nexon EV": "https://imgd.aeplcdn.com/664x374/n/cw/ec/141867/nexon-ev-exterior-right-front-three-quarter-5.jpeg?isig=0&q=80",
+                                  "MG ZS EV": "https://imgd.aeplcdn.com/664x374/n/cw/ec/130583/zs-ev-exterior-right-front-three-quarter-2.jpeg?isig=0&q=80",
+                                  "Hyundai Kona": "https://imgd.aeplcdn.com/664x374/n/cw/ec/38466/kona-electric-exterior-right-front-three-quarter-2.jpeg?isig=0&q=80",
+                                  "Mahindra e-Verito": "https://imgd.aeplcdn.com/664x374/n/cw/ec/26742/everito-exterior-right-front-three-quarter-3.png?q=80",
+                                  "BYD Atto 3": "https://imgd.aeplcdn.com/664x374/n/cw/ec/112983/atto-3-exterior-right-front-three-quarter-2.jpeg?isig=0&q=80"
+                                };
                                 
                                 return (
                                   <button
                                     key={vehicle.id}
                                     onClick={() => setSelectedVehicleId(vehicle.id.toString())}
                                     className={cn(
-                                      "w-full grid grid-cols-3 gap-2 px-4 py-3 border-b border-white/5 text-left transition-all hover:bg-white/5",
-                                      isSelected && "bg-cyan-500/10 border-l-2 border-l-cyan-400"
+                                      "w-full bg-[#0a1628] rounded-lg p-3 text-left transition-all border",
+                                      isSelected 
+                                        ? "border-[#4a9eff] shadow-[0_0_12px_rgba(74,158,255,0.3)]" 
+                                        : "border-[#1a3a5c] hover:border-[#2a4a6c]"
                                     )}
-                                    data-testid={`vehicle-row-${vehicle.id}`}
+                                    data-testid={`vehicle-card-${vehicle.id}`}
                                   >
-                                    <div className="flex items-center gap-2 min-w-0">
-                                      <Car className="w-3.5 h-3.5 text-cyan-400 flex-shrink-0" />
-                                      <span className="text-sm text-white truncate">{vehicle.registrationNumber}</span>
-                                    </div>
-                                    <div className="flex items-center justify-center gap-1.5">
-                                      <div className={cn("w-1.5 h-1.5 rounded-full", batteryColor)} />
-                                      <span className="text-sm text-white/80">{vehicle.currentSoc}%</span>
-                                    </div>
-                                    <div className="text-right">
-                                      <span className="text-sm text-white/60">{estimatedRange} km</span>
+                                    <div className="flex gap-3">
+                                      <div className="w-16 h-10 rounded overflow-hidden bg-[#1a3a5c] flex-shrink-0">
+                                        <img 
+                                          src={vehicleImages[vehicle.type] || vehicleImages["Tata Nexon EV"]}
+                                          alt={vehicle.type}
+                                          className="w-full h-full object-cover"
+                                        />
+                                      </div>
+                                      <div className="flex-1 min-w-0">
+                                        <div className="flex items-center justify-between gap-2">
+                                          <span className="text-xs font-medium text-white truncate">
+                                            {vehicle.registrationNumber}
+                                          </span>
+                                          <span 
+                                            className="text-[10px] font-bold px-1.5 py-0.5 rounded"
+                                            style={{ 
+                                              backgroundColor: `${batteryColor}20`,
+                                              color: batteryColor 
+                                            }}
+                                          >
+                                            {vehicle.currentSoc}%
+                                          </span>
+                                        </div>
+                                        <div className="text-[10px] text-[#4a9eff]/60 truncate mt-0.5">
+                                          {vehicle.type}
+                                        </div>
+                                        <div className="flex items-center justify-between mt-1.5">
+                                          <div className="flex-1 h-1 bg-[#1a3a5c] rounded-full overflow-hidden">
+                                            <div 
+                                              className="h-full rounded-full transition-all"
+                                              style={{ 
+                                                width: `${vehicle.currentSoc}%`,
+                                                backgroundColor: batteryColor
+                                              }}
+                                            />
+                                          </div>
+                                          <span className="text-[10px] text-[#4a9eff]/50 ml-2">
+                                            {estimatedRange} km
+                                          </span>
+                                        </div>
+                                      </div>
                                     </div>
                                   </button>
                                 );
@@ -243,22 +285,19 @@ export default function DecisionIntelligence() {
                           )}
                         </div>
                         
-                        <div className="p-3 border-t border-white/10 flex items-center justify-between text-xs text-white/50">
-                          <span>Total: {vehicles?.length || 0} vehicles</span>
-                          <div className="flex items-center gap-3">
-                            <span className="flex items-center gap-1">
-                              <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                              {vehicles?.filter(v => v.currentSoc > 50).length || 0}
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <span className="w-2 h-2 rounded-full bg-orange-500" />
-                              {vehicles?.filter(v => v.currentSoc > 20 && v.currentSoc <= 50).length || 0}
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <span className="w-2 h-2 rounded-full bg-red-500" />
-                              {vehicles?.filter(v => v.currentSoc <= 20).length || 0}
-                            </span>
-                          </div>
+                        <div className="p-3 border-t border-[#1a3a5c] flex items-center justify-center gap-4 text-[10px] text-[#4a9eff]/50">
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full bg-[#00ff88]" />
+                            {vehicles?.filter(v => v.currentSoc > 50).length || 0} Good
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full bg-[#f97316]" />
+                            {vehicles?.filter(v => v.currentSoc > 20 && v.currentSoc <= 50).length || 0} Low
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full bg-[#ff4444]" />
+                            {vehicles?.filter(v => v.currentSoc <= 20).length || 0} Critical
+                          </span>
                         </div>
                       </div>
                     </div>
