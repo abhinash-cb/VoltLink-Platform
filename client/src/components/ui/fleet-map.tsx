@@ -259,13 +259,13 @@ export function FleetMap({ vehicles, filter = "all", onFilterChange, onVehicleSe
       >
         <defs>
           <linearGradient id="mapGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#0a1612" />
-            <stop offset="50%" stopColor="#0d1f1a" />
-            <stop offset="100%" stopColor="#0a1915" />
+            <stop offset="0%" stopColor="#051510" />
+            <stop offset="50%" stopColor="#082018" />
+            <stop offset="100%" stopColor="#051812" />
           </linearGradient>
           
           <pattern id="gridPattern" width="60" height="60" patternUnits="userSpaceOnUse">
-            <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#1a3830" strokeWidth="0.5" />
+            <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#1a4035" strokeWidth="0.8" />
           </pattern>
           
           <filter id="mapGlow">
