@@ -1,0 +1,395 @@
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { 
+  Coins, 
+  TrendingUp, 
+  Leaf, 
+  Zap,
+  Award,
+  Calendar,
+  ArrowUpRight
+} from "lucide-react";
+import { HeroMetric, MetricCard } from "@/components/ui/metric-card";
+import { GlassCard, GlassCardHeader, GlassCardTitle } from "@/components/ui/glass-card";
+import { ChartContainer, MetricSkeleton, TableSkeleton } from "@/components/chart-container";
+import { GlassTable, GlassTableHeader, GlassTableBody, GlassTableRow, GlassTableCell } from "@/components/ui/glass-table";
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
+import { cn } from "@/lib/utils";
+import type { EnergyCredit, Fleet } from "@shared/schema";
+
+const creditTypeConfig = {
+  "off-peak-bonus": {
+    label: "Off-Peak Bonus",
+    icon: Zap,
+    color: "text-cyan-400",
+    bg: "bg-cyan-500/20",
+    border: "border-cyan-500/30"
+  },
+  "green-energy": {
+    label: "Green Energy",
+    icon: Leaf,
+    color: "text-emerald-400",
+    bg: "bg-emerald-500/20",
+    border: "border-emerald-500/30"
+  },
+  "efficiency-bonus": {
+    label: "Efficiency Bonus",
+    icon: Award,
+    color: "text-purple-400",
+    bg: "bg-purple-500/20",
+    border: "border-purple-500/30"
+  }
+};
+
+export default function EnergyCredits() {
+  const [selectedFleetId, setSelectedFleetId] = useState<string | null>(null);
+
+  const { data: fleets, isLoading: fleetsLoading } = useQuery<Fleet[]>({
+    queryKey: ["/api/fleets"],
+  });
+
+  const { data: credits, isLoading: creditsLoading } = useQuery<EnergyCredit[]>({
+    queryKey: ["/api/credits", selectedFleetId],
+  });
+
+  const totalCredits = credits?.reduce((sum, c) => sum + c.creditsEarned, 0) || 0;
+  
+  const creditsByType = credits?.reduce((acc, credit) => {
+    acc[credit.creditType] = (acc[credit.creditType] || 0) + credit.creditsEarned;
+    return acc;
+  }, {} as Record<string, number>) || {};
+
+  const weeklyData = [
+    { week: "Week 1", credits: 245, sessions: 12 },
+    { week: "Week 2", credits: 312, sessions: 15 },
+    { week: "Week 3", credits: 189, sessions: 9 },
+    { week: "Week 4", credits: 398, sessions: 18 },
+  ];
+
+  return (
+    <div className="min-h-screen pt-20 pb-12">
+      <section className="relative overflow-hidden mb-8">
+        <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 via-transparent to-cyan-500/10" />
+        <div className="absolute inset-0 grid-lines opacity-30" />
+        
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-16">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="text-center mb-10"
+          >
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-black uppercase tracking-tight text-white mb-4">
+              Energy
+              <span className="text-gradient-green"> Credits</span>
+            </h1>
+            <p className="text-lg text-white/60 max-w-xl mx-auto">
+              Earn credits for sustainable charging practices. ONDC-compatible ledger ready.
+            </p>
+          </motion.div>
+
+          <div className="flex flex-col items-center gap-6">
+            <motion.div
+              initial={{ scale: 0.5, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="relative"
+            >
+              <div className="absolute inset-0 bg-emerald-500/20 rounded-full blur-3xl" />
+              <div className="relative backdrop-blur-xl bg-white/[0.03] border border-emerald-500/30 rounded-full px-12 py-10">
+                <div className="text-6xl md:text-7xl font-black text-emerald-400 tracking-tight">
+                  {totalCredits.toLocaleString()}
+                </div>
+                <div className="text-sm uppercase tracking-[0.2em] text-white/50 text-center mt-2">
+                  Total Credits Earned
+                </div>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/10 border border-emerald-500/30"
+            >
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="text-sm font-semibold text-emerald-400 uppercase tracking-wide">
+                ONDC Compatible
+              </span>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+          {Object.entries(creditTypeConfig).map(([type, config]) => {
+            const Icon = config.icon;
+            const amount = creditsByType[type] || 0;
+            return (
+              <motion.div
+                key={type}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className={cn(
+                  "backdrop-blur-xl border rounded-lg p-6",
+                  "shadow-[0_8px_32px_rgba(0,0,0,0.3)]",
+                  config.bg,
+                  config.border
+                )}
+              >
+                <div className="flex items-center gap-3 mb-4">
+                  <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center", config.bg)}>
+                    <Icon className={cn("w-5 h-5", config.color)} />
+                  </div>
+                  <span className="font-semibold text-white">{config.label}</span>
+                </div>
+                <div className={cn("text-3xl font-black", config.color)}>
+                  {amount.toLocaleString()}
+                </div>
+                <span className="text-xs text-white/50 uppercase tracking-wide">Credits</span>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          <ChartContainer title="Weekly Credit Earnings">
+            <ResponsiveContainer width="100%" height={280}>
+              <AreaChart data={weeklyData}>
+                <defs>
+                  <linearGradient id="creditsGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#00ff88" stopOpacity={0.3}/>
+                    <stop offset="95%" stopColor="#00ff88" stopOpacity={0}/>
+                  </linearGradient>
+                </defs>
+                <XAxis 
+                  dataKey="week" 
+                  stroke="#ffffff40" 
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <YAxis 
+                  stroke="#ffffff40" 
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <Tooltip 
+                  contentStyle={{
+                    background: 'rgba(0,0,0,0.8)',
+                    border: '1px solid rgba(255,255,255,0.1)',
+                    borderRadius: '8px'
+                  }}
+                />
+                <Area 
+                  type="monotone" 
+                  dataKey="credits" 
+                  stroke="#00ff88" 
+                  strokeWidth={2}
+                  fill="url(#creditsGradient)"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </ChartContainer>
+
+          <ChartContainer title="Sessions to Credits">
+            <ResponsiveContainer width="100%" height={280}>
+              <BarChart data={weeklyData}>
+                <XAxis 
+                  dataKey="week" 
+                  stroke="#ffffff40" 
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <YAxis 
+                  yAxisId="left"
+                  stroke="#ffffff40" 
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <YAxis 
+                  yAxisId="right"
+                  orientation="right"
+                  stroke="#ffffff40" 
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <Tooltip 
+                  contentStyle={{
+                    background: 'rgba(0,0,0,0.8)',
+                    border: '1px solid rgba(255,255,255,0.1)',
+                    borderRadius: '8px'
+                  }}
+                />
+                <Bar 
+                  yAxisId="left"
+                  dataKey="sessions" 
+                  fill="#00d4ff" 
+                  radius={[4, 4, 0, 0]} 
+                  name="Sessions"
+                />
+                <Bar 
+                  yAxisId="right"
+                  dataKey="credits" 
+                  fill="#00ff88" 
+                  radius={[4, 4, 0, 0]} 
+                  name="Credits"
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </ChartContainer>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+          <div className="lg:col-span-1">
+            <GlassCard>
+              <GlassCardHeader>
+                <GlassCardTitle>Select Fleet</GlassCardTitle>
+              </GlassCardHeader>
+              <div className="space-y-2">
+                <button
+                  onClick={() => setSelectedFleetId(null)}
+                  className={cn(
+                    "w-full p-4 rounded-lg text-left transition-all",
+                    !selectedFleetId
+                      ? "bg-emerald-500/20 border border-emerald-500/50"
+                      : "bg-white/5 border border-transparent hover:bg-white/10"
+                  )}
+                  data-testid="button-fleet-all"
+                >
+                  <span className="font-semibold text-white">All Fleets</span>
+                </button>
+                {fleetsLoading ? (
+                  <>
+                    <div className="h-14 bg-white/5 rounded shimmer" />
+                    <div className="h-14 bg-white/5 rounded shimmer" />
+                  </>
+                ) : (
+                  fleets?.map((fleet) => (
+                    <button
+                      key={fleet.id}
+                      onClick={() => setSelectedFleetId(fleet.id)}
+                      className={cn(
+                        "w-full p-4 rounded-lg text-left transition-all",
+                        selectedFleetId === fleet.id
+                          ? "bg-emerald-500/20 border border-emerald-500/50"
+                          : "bg-white/5 border border-transparent hover:bg-white/10"
+                      )}
+                      data-testid={`button-fleet-${fleet.id}`}
+                    >
+                      <div className="font-semibold text-white">{fleet.name}</div>
+                      <div className="text-xs text-white/50">{fleet.operator}</div>
+                    </button>
+                  ))
+                )}
+              </div>
+            </GlassCard>
+          </div>
+
+          <div className="lg:col-span-2">
+            {creditsLoading ? (
+              <TableSkeleton rows={5} />
+            ) : (
+              <GlassCard>
+                <GlassCardHeader>
+                  <GlassCardTitle>Credit History</GlassCardTitle>
+                </GlassCardHeader>
+                <div className="overflow-x-auto -mx-6">
+                  <GlassTable>
+                    <GlassTableHeader>
+                      <GlassTableRow isHeader>
+                        <GlassTableCell isHeader>Date</GlassTableCell>
+                        <GlassTableCell isHeader>Type</GlassTableCell>
+                        <GlassTableCell isHeader>Session</GlassTableCell>
+                        <GlassTableCell isHeader>Credits</GlassTableCell>
+                      </GlassTableRow>
+                    </GlassTableHeader>
+                    <GlassTableBody>
+                      {credits?.slice(0, 10).map((credit) => {
+                        const config = creditTypeConfig[credit.creditType];
+                        const Icon = config.icon;
+                        return (
+                          <GlassTableRow key={credit.id}>
+                            <GlassTableCell>
+                              <div className="flex items-center gap-2">
+                                <Calendar className="w-4 h-4 text-white/40" />
+                                <span>{new Date(credit.timestamp).toLocaleDateString()}</span>
+                              </div>
+                            </GlassTableCell>
+                            <GlassTableCell>
+                              <span className={cn(
+                                "inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide border",
+                                config.bg, config.border, config.color
+                              )}>
+                                <Icon className="w-3 h-3" />
+                                {config.label}
+                              </span>
+                            </GlassTableCell>
+                            <GlassTableCell>
+                              <span className="font-mono text-xs text-white/60">
+                                {credit.sessionId.slice(0, 8)}...
+                              </span>
+                            </GlassTableCell>
+                            <GlassTableCell>
+                              <span className={cn("font-bold flex items-center gap-1", config.color)}>
+                                +{credit.creditsEarned}
+                                <ArrowUpRight className="w-3 h-3" />
+                              </span>
+                            </GlassTableCell>
+                          </GlassTableRow>
+                        );
+                      })}
+                    </GlassTableBody>
+                  </GlassTable>
+                </div>
+              </GlassCard>
+            )}
+          </div>
+        </div>
+
+        <GlassCard>
+          <GlassCardHeader>
+            <GlassCardTitle>How Credits Work</GlassCardTitle>
+          </GlassCardHeader>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="text-center p-6">
+              <div className="w-16 h-16 rounded-2xl bg-cyan-500/20 flex items-center justify-center mx-auto mb-4">
+                <Zap className="w-8 h-8 text-cyan-400" />
+              </div>
+              <h3 className="font-semibold text-white mb-2">Off-Peak Charging</h3>
+              <p className="text-sm text-white/50">
+                Earn 2x credits when charging during off-peak hours (10 PM - 9 AM)
+              </p>
+            </div>
+
+            <div className="text-center p-6">
+              <div className="w-16 h-16 rounded-2xl bg-emerald-500/20 flex items-center justify-center mx-auto mb-4">
+                <Leaf className="w-8 h-8 text-emerald-400" />
+              </div>
+              <h3 className="font-semibold text-white mb-2">Green Energy Bonus</h3>
+              <p className="text-sm text-white/50">
+                Extra credits when using stations powered by renewable energy sources
+              </p>
+            </div>
+
+            <div className="text-center p-6">
+              <div className="w-16 h-16 rounded-2xl bg-purple-500/20 flex items-center justify-center mx-auto mb-4">
+                <Award className="w-8 h-8 text-purple-400" />
+              </div>
+              <h3 className="font-semibold text-white mb-2">Efficiency Rewards</h3>
+              <p className="text-sm text-white/50">
+                Bonus credits for vehicles with high charging efficiency and optimal battery health
+              </p>
+            </div>
+          </div>
+        </GlassCard>
+      </div>
+    </div>
+  );
+}
