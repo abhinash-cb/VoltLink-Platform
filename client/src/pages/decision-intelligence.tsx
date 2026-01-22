@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { 
   Brain, 
   Zap, 
@@ -8,8 +8,6 @@ import {
   TrendingDown,
   RefreshCw,
   Car,
-  ChevronDown,
-  ChevronUp
 } from "lucide-react";
 import { RecommendationCard, ComparisonCard } from "@/components/ui/recommendation-card";
 import { GlassCard, GlassCardHeader, GlassCardTitle } from "@/components/ui/glass-card";
@@ -40,7 +38,6 @@ export default function DecisionIntelligence() {
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>("");
   const [energyNeeded, setEnergyNeeded] = useState(25);
   const [selectedRecommendation, setSelectedRecommendation] = useState<string | null>(null);
-  const [fleetSectionExpanded, setFleetSectionExpanded] = useState(true);
 
   const { data: vehicles, isLoading: vehiclesLoading } = useQuery<Vehicle[]>({
     queryKey: ["/api/vehicles"],
@@ -131,16 +128,12 @@ export default function DecisionIntelligence() {
           className="mb-8"
         >
           <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl overflow-hidden">
-            <button
-              onClick={() => setFleetSectionExpanded(!fleetSectionExpanded)}
-              className="w-full p-6 flex items-center justify-between hover:bg-white/5 transition-colors"
-              data-testid="button-toggle-fleet-section"
-            >
+            <div className="p-6 flex items-center justify-between border-b border-white/10">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-400/20 to-blue-500/20 flex items-center justify-center">
                   <Car className="w-6 h-6 text-cyan-400" />
                 </div>
-                <div className="text-left">
+                <div>
                   <h2 className="text-xl font-black uppercase tracking-wider text-white">
                     Live Fleet Status
                   </h2>
@@ -150,63 +143,47 @@ export default function DecisionIntelligence() {
                 </div>
               </div>
               
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-1.5">
-                  <motion.span 
-                    className="w-2 h-2 rounded-full bg-[#00ff88] shadow-[0_0_8px_#00ff88]"
-                    animate={{ opacity: [1, 0.5, 1], scale: [1, 0.8, 1] }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                  />
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#00ff88]">Live</span>
-                </div>
-                {fleetSectionExpanded ? (
-                  <ChevronUp className="w-5 h-5 text-white/50" />
-                ) : (
-                  <ChevronDown className="w-5 h-5 text-white/50" />
-                )}
+              <div className="flex items-center gap-1.5">
+                <motion.span 
+                  className="w-2 h-2 rounded-full bg-[#00ff88] shadow-[0_0_8px_#00ff88]"
+                  animate={{ opacity: [1, 0.5, 1], scale: [1, 0.8, 1] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                />
+                <span className="text-xs font-bold uppercase tracking-wider text-[#00ff88]">Live</span>
               </div>
-            </button>
+            </div>
             
-            <AnimatePresence>
-              {fleetSectionExpanded && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="overflow-hidden"
-                >
-                  <div className="px-6 pb-6">
-                    <div className="flex flex-col lg:flex-row gap-4">
-                      <div className="w-full lg:w-[70%]">
-                        {vehicles && (
-                          <FleetMap 
-                            vehicles={vehicles}
-                            stations={stations}
-                            onVehicleSelect={setSelectedVehicleId}
-                          />
-                        )}
-                      </div>
+            <div className="p-6">
+              <div className="flex flex-col lg:flex-row gap-4 h-[500px]">
+                <div className="w-full lg:w-[70%] h-full">
+                  {vehicles && (
+                    <FleetMap 
+                      vehicles={vehicles}
+                      stations={stations}
+                      onVehicleSelect={setSelectedVehicleId}
+                    />
+                  )}
+                </div>
                       
-                      <div className="w-full lg:w-[30%] flex flex-col bg-[#1a1a1a] rounded-lg border border-white/10">
-                        <div className="p-4 border-b border-white/10">
-                          <div className="flex items-center justify-between mb-3">
-                            <h4 className="text-sm font-semibold text-white">
-                              Fleet Vehicles
-                            </h4>
-                            <span className="text-[10px] text-white/50 uppercase tracking-wider">
-                              {vehicles?.length || 0} total
-                            </span>
-                          </div>
-                          <input 
-                            type="text"
-                            placeholder="Search vehicles..."
-                            className="w-full bg-[#0f0f0f] border border-white/10 rounded-md px-3 py-2 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-cyan-500/50"
-                            data-testid="input-search-vehicles"
-                          />
-                        </div>
-                        
-                        <div className="flex-1 overflow-y-auto max-h-[450px] p-3 space-y-2">
+                <div className="w-full lg:w-[30%] h-full flex flex-col bg-[#1a1a1a] rounded-lg border border-white/10">
+                  <div className="p-4 border-b border-white/10">
+                    <div className="flex items-center justify-between mb-3">
+                      <h4 className="text-sm font-semibold text-white">
+                        Fleet Vehicles
+                      </h4>
+                      <span className="text-[10px] text-white/50 uppercase tracking-wider">
+                        {vehicles?.length || 0} total
+                      </span>
+                    </div>
+                    <input 
+                      type="text"
+                      placeholder="Search vehicles..."
+                      className="w-full bg-[#0f0f0f] border border-white/10 rounded-md px-3 py-2 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-cyan-500/50"
+                      data-testid="input-search-vehicles"
+                    />
+                  </div>
+                  
+                  <div className="flex-1 overflow-y-auto p-3 space-y-2">
                           {vehiclesLoading ? (
                             [...Array(4)].map((_, i) => (
                               <div key={i} className="bg-[#0f0f0f] rounded-lg p-3 animate-pulse">
@@ -288,29 +265,26 @@ export default function DecisionIntelligence() {
                                   </button>
                                 );
                               })
-                          )}
-                        </div>
-                        
-                        <div className="p-3 border-t border-white/10 flex items-center justify-center gap-4 text-[10px] text-white/50">
-                          <span className="flex items-center gap-1.5">
-                            <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                            {vehicles?.filter(v => v.currentSoc > 50).length || 0} Good
-                          </span>
-                          <span className="flex items-center gap-1.5">
-                            <span className="w-2 h-2 rounded-full bg-orange-500" />
-                            {vehicles?.filter(v => v.currentSoc > 20 && v.currentSoc <= 50).length || 0} Low
-                          </span>
-                          <span className="flex items-center gap-1.5">
-                            <span className="w-2 h-2 rounded-full bg-red-500" />
-                            {vehicles?.filter(v => v.currentSoc <= 20).length || 0} Critical
-                          </span>
-                        </div>
-                      </div>
-                    </div>
+                    )}
                   </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                  
+                  <div className="p-3 border-t border-white/10 flex items-center justify-center gap-4 text-[10px] text-white/50">
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                      {vehicles?.filter(v => v.currentSoc > 50).length || 0} Good
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-orange-500" />
+                      {vehicles?.filter(v => v.currentSoc > 20 && v.currentSoc <= 50).length || 0} Low
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-red-500" />
+                      {vehicles?.filter(v => v.currentSoc <= 20).length || 0} Critical
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </motion.div>
 
