@@ -36,8 +36,8 @@ function createVehicleIcon(isLowBattery: boolean, isCharging: boolean) {
     className: "custom-vehicle-marker",
     html: `
       <div class="vehicle-marker ${isLowBattery ? 'low-battery' : ''}" style="
-        width: 20px;
-        height: 20px;
+        width: 22px;
+        height: 22px;
         background: ${markerColor};
         opacity: 0.7;
         border-radius: 50%;
@@ -49,8 +49,10 @@ function createVehicleIcon(isLowBattery: boolean, isCharging: boolean) {
         cursor: pointer;
         position: relative;
       ">
-        <svg width="10" height="10" viewBox="0 0 8 10" fill="white" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
-          <path d="M5 0L2 4h1.5l-.8 4L7 3H4.5l.5-3z"/>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="white" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+          <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+          <circle cx="7" cy="17" r="2"/>
+          <circle cx="17" cy="17" r="2"/>
         </svg>
       </div>
       ${isLowBattery ? `<div class="pulse-ring" style="
@@ -58,17 +60,53 @@ function createVehicleIcon(isLowBattery: boolean, isCharging: boolean) {
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
-        width: 30px;
-        height: 30px;
+        width: 32px;
+        height: 32px;
         border: 1px solid ${markerColor};
         border-radius: 50%;
         animation: pulse 2s ease-out infinite;
         pointer-events: none;
       "></div>` : ''}
     `,
-    iconSize: [20, 20],
-    iconAnchor: [10, 10],
-    popupAnchor: [0, -10],
+    iconSize: [22, 22],
+    iconAnchor: [11, 11],
+    popupAnchor: [0, -11],
+  });
+}
+
+function createStationIcon(availableChargers: number, totalChargers: number) {
+  const availability = totalChargers > 0 ? availableChargers / totalChargers : 0;
+  const markerColor = availability === 0 ? "#ef4444" : availability < 0.5 ? "#f97316" : "#10b981";
+  
+  return L.divIcon({
+    className: "custom-station-marker",
+    html: `
+      <div class="station-marker" style="
+        width: 26px;
+        height: 26px;
+        background: ${markerColor};
+        opacity: 0.8;
+        border-radius: 6px;
+        border: 2px solid #0a0f14;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 10px ${markerColor}50;
+        cursor: pointer;
+        position: relative;
+      ">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="white" stroke="white" stroke-width="1" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+          <path d="M14.5 10.5h.5a2 2 0 0 1 2 2v6.5a1 1 0 0 0 2 0V10a2 2 0 0 0-2-2h-1.5"/>
+          <rect x="2" y="4" width="10" height="16" rx="2"/>
+          <path d="M5 10h4"/>
+          <path d="M5 14h4"/>
+          <circle cx="19" cy="6" r="2"/>
+        </svg>
+      </div>
+    `,
+    iconSize: [26, 26],
+    iconAnchor: [13, 13],
+    popupAnchor: [0, -13],
   });
 }
 
@@ -111,13 +149,60 @@ function VehiclePopupContent({ vehicle }: { vehicle: Vehicle }) {
   `;
 }
 
-export function FleetMap({ vehicles, filter = "all", onFilterChange, onVehicleSelect }: FleetMapProps) {
+function StationPopupContent({ station }: { station: Station }) {
+  const availability = station.totalChargers > 0 ? station.availableChargers / station.totalChargers : 0;
+  const statusColor = availability === 0 ? "#ef4444" : availability < 0.5 ? "#f97316" : "#10b981";
+  const statusText = availability === 0 ? "FULL" : availability < 0.5 ? "BUSY" : "AVAILABLE";
+
+  return `
+    <div style="min-width: 260px; padding: 16px; background: rgba(0,0,0,0.9); border-radius: 12px; border: 1px solid rgba(255,255,255,0.2);">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+        <div>
+          <h3 style="font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: white; margin: 0;">${station.name}</h3>
+          <p style="font-size: 12px; color: rgba(16,185,129,0.7); margin: 2px 0 0;">${station.cpo}</p>
+        </div>
+        <div style="padding: 4px 8px; background: ${statusColor}30; border: 1px solid ${statusColor}60; border-radius: 4px; font-size: 11px; font-weight: 700; color: ${statusColor};">
+          ${statusText}
+        </div>
+      </div>
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div>
+          <p style="color: rgba(255,255,255,0.5); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 4px;">Chargers</p>
+          <p style="font-weight: 700; color: white; margin: 0;">${station.availableChargers}/${station.totalChargers}</p>
+        </div>
+        <div>
+          <p style="color: rgba(255,255,255,0.5); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 4px;">Price</p>
+          <p style="font-weight: 700; color: white; margin: 0;">₹${station.basePricePerKwh}/kWh</p>
+        </div>
+      </div>
+      
+      <p style="color: rgba(255,255,255,0.5); font-size: 11px; margin: 12px 0 0;">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: middle; margin-right: 4px;">
+          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+        ${station.city}
+      </p>
+      
+      <button style="width: 100%; margin-top: 12px; padding: 10px 16px; background: #10b981; border: none; border-radius: 8px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+        </svg>
+        Get Directions
+      </button>
+    </div>
+  `;
+}
+
+export function FleetMap({ vehicles, stations = [], filter = "all", onFilterChange, onVehicleSelect }: FleetMapProps) {
   const [activeFilter, setActiveFilter] = useState(filter);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const markersRef = useRef<L.Marker[]>([]);
+  const stationMarkersRef = useRef<L.Marker[]>([]);
 
   const filteredVehicles = useMemo(() => {
     switch (activeFilter) {
@@ -209,6 +294,28 @@ export function FleetMap({ vehicles, filter = "all", onFilterChange, onVehicleSe
       markersRef.current.push(marker);
     });
   }, [vehiclePositions, onVehicleSelect]);
+
+  useEffect(() => {
+    if (!mapRef.current) return;
+
+    stationMarkersRef.current.forEach(marker => marker.remove());
+    stationMarkersRef.current = [];
+
+    stations.forEach((station) => {
+      const marker = L.marker([station.latitude, station.longitude], {
+        icon: createStationIcon(station.availableChargers, station.totalChargers),
+      });
+
+      marker.bindPopup(StationPopupContent({ station }), {
+        className: 'custom-popup',
+        closeButton: false,
+        maxWidth: 300,
+      });
+
+      marker.addTo(mapRef.current!);
+      stationMarkersRef.current.push(marker);
+    });
+  }, [stations]);
 
   useEffect(() => {
     if (mapRef.current) {

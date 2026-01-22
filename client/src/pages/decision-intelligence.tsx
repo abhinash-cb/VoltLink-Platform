@@ -22,7 +22,7 @@ import { Slider } from "@/components/ui/slider";
 import { VehicleCard, CriticalAlertsSection } from "@/components/ui/vehicle-card";
 import { FleetMap } from "@/components/ui/fleet-map";
 import { cn } from "@/lib/utils";
-import type { Recommendation, Vehicle, Fleet, GridWindowType } from "@shared/schema";
+import type { Recommendation, Vehicle, Fleet, GridWindowType, Station } from "@shared/schema";
 
 export default function DecisionIntelligence() {
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>("");
@@ -41,6 +41,10 @@ export default function DecisionIntelligence() {
 
   const { data: recommendations, isLoading: recommendationsLoading, refetch } = useQuery<Recommendation[]>({
     queryKey: ["/api/decisions/recommend"],
+  });
+
+  const { data: stations } = useQuery<Station[]>({
+    queryKey: ["/api/stations"],
   });
 
   const currentHour = new Date().getHours();
@@ -194,6 +198,7 @@ export default function DecisionIntelligence() {
                     {fleetView === "map" && vehicles && (
                       <FleetMap 
                         vehicles={vehicles}
+                        stations={stations}
                         onVehicleSelect={setSelectedVehicleId}
                       />
                     )}
