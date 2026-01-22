@@ -17,7 +17,7 @@ import { PricingBadge } from "@/components/ui/pricing-badge";
 import { CardSkeleton } from "@/components/chart-container";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
-import { VehicleCard, CriticalAlertsSection } from "@/components/ui/vehicle-card";
+import { CriticalAlertsSection } from "@/components/ui/vehicle-card";
 import { FleetMap } from "@/components/ui/fleet-map";
 import { cn } from "@/lib/utils";
 import type { Recommendation, Vehicle, Fleet, GridWindowType, Station } from "@shared/schema";
@@ -174,36 +174,91 @@ export default function DecisionIntelligence() {
                         )}
                       </div>
                       
-                      <div className="w-full lg:w-[30%] flex flex-col">
-                        <div className="flex items-center justify-between mb-3">
-                          <h4 className="text-xs font-bold uppercase tracking-wider text-white/70">
-                            Fleet Vehicles
+                      <div className="w-full lg:w-[30%] flex flex-col bg-[#0a1628]/80 backdrop-blur-sm rounded-lg border border-white/10">
+                        <div className="p-4 border-b border-white/10">
+                          <h4 className="text-sm font-semibold text-white mb-3">
+                            Vehicle Snapshot
                           </h4>
-                          <span className="text-xs text-white/50">
-                            Sorted by charge level
-                          </span>
+                          <div className="relative">
+                            <input 
+                              type="text"
+                              placeholder="Search vehicles..."
+                              className="w-full bg-white/5 border border-white/10 rounded px-3 py-2 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-cyan-500/50"
+                              data-testid="input-search-vehicles"
+                            />
+                          </div>
                         </div>
-                        <div className="flex-1 overflow-y-auto max-h-[500px] space-y-3 pr-1 scrollbar-thin">
+                        
+                        <div className="grid grid-cols-3 gap-2 px-4 py-2 border-b border-white/10 text-[10px] font-semibold uppercase tracking-wider text-white/50">
+                          <span>Vehicle</span>
+                          <span className="text-center">Battery</span>
+                          <span className="text-right">Range</span>
+                        </div>
+                        
+                        <div className="flex-1 overflow-y-auto max-h-[420px]">
                           {vehiclesLoading ? (
                             [...Array(6)].map((_, i) => (
-                              <CardSkeleton key={i} />
+                              <div key={i} className="grid grid-cols-3 gap-2 px-4 py-3 border-b border-white/5 animate-pulse">
+                                <div className="h-4 bg-white/10 rounded w-20" />
+                                <div className="h-4 bg-white/10 rounded w-12 mx-auto" />
+                                <div className="h-4 bg-white/10 rounded w-14 ml-auto" />
+                              </div>
                             ))
                           ) : (
                             [...(vehicles || [])]
                               .sort((a, b) => a.currentSoc - b.currentSoc)
-                              .map(vehicle => (
-                                <VehicleCard
-                                  key={vehicle.id}
-                                  vehicle={vehicle}
-                                  critical={vehicle.currentSoc <= 20}
-                                  onFindCharger={handleFindCharger}
-                                  onViewOnMap={(id) => {
-                                    setSelectedVehicleId(id);
-                                  }}
-                                  compact
-                                />
-                              ))
+                              .map(vehicle => {
+                                const batteryColor = vehicle.currentSoc <= 20 
+                                  ? "bg-red-500" 
+                                  : vehicle.currentSoc <= 50 
+                                    ? "bg-orange-500" 
+                                    : "bg-emerald-500";
+                                const isSelected = selectedVehicleId === vehicle.id.toString();
+                                const estimatedRange = Math.round((vehicle.currentSoc / 100) * vehicle.batteryCapacityKwh * vehicle.efficiencyKmPerKwh);
+                                
+                                return (
+                                  <button
+                                    key={vehicle.id}
+                                    onClick={() => setSelectedVehicleId(vehicle.id.toString())}
+                                    className={cn(
+                                      "w-full grid grid-cols-3 gap-2 px-4 py-3 border-b border-white/5 text-left transition-all hover:bg-white/5",
+                                      isSelected && "bg-cyan-500/10 border-l-2 border-l-cyan-400"
+                                    )}
+                                    data-testid={`vehicle-row-${vehicle.id}`}
+                                  >
+                                    <div className="flex items-center gap-2 min-w-0">
+                                      <Car className="w-3.5 h-3.5 text-cyan-400 flex-shrink-0" />
+                                      <span className="text-sm text-white truncate">{vehicle.registrationNumber}</span>
+                                    </div>
+                                    <div className="flex items-center justify-center gap-1.5">
+                                      <div className={cn("w-1.5 h-1.5 rounded-full", batteryColor)} />
+                                      <span className="text-sm text-white/80">{vehicle.currentSoc}%</span>
+                                    </div>
+                                    <div className="text-right">
+                                      <span className="text-sm text-white/60">{estimatedRange} km</span>
+                                    </div>
+                                  </button>
+                                );
+                              })
                           )}
+                        </div>
+                        
+                        <div className="p-3 border-t border-white/10 flex items-center justify-between text-xs text-white/50">
+                          <span>Total: {vehicles?.length || 0} vehicles</span>
+                          <div className="flex items-center gap-3">
+                            <span className="flex items-center gap-1">
+                              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                              {vehicles?.filter(v => v.currentSoc > 50).length || 0}
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <span className="w-2 h-2 rounded-full bg-orange-500" />
+                              {vehicles?.filter(v => v.currentSoc > 20 && v.currentSoc <= 50).length || 0}
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <span className="w-2 h-2 rounded-full bg-red-500" />
+                              {vehicles?.filter(v => v.currentSoc <= 20).length || 0}
+                            </span>
+                          </div>
                         </div>
                       </div>
                     </div>
