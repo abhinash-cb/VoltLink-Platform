@@ -81,3 +81,33 @@ Preferred communication style: Simple, everyday language.
 - **@replit/vite-plugin-runtime-error-modal**: Error overlay for development
 - **@replit/vite-plugin-cartographer**: Development tooling (dev only)
 - **@replit/vite-plugin-dev-banner**: Development banner (dev only)
+
+## Recent Changes (January 2026)
+
+### Completed Features
+1. **Dashboard Page** - Hero section with animated gradient background, key metrics (fleet size, active sessions, daily costs, credits)
+2. **Charging Network Page** - Grid of 20+ charging stations across 3 CPOs (Tata Power EZ Charge, Statiq, ChargeZone), with search/filter by city and CPO
+3. **Fleet Economics Page** - Fleet cost analysis with interactive charts, daily spend breakdown, peak vs off-peak spending comparison
+4. **Decision Intelligence Page** - AI-powered charging recommendations with "Charge Now vs Wait" comparison, explainable rationale
+5. **Energy Credits Page** - ONDC-compatible credit tracking with three credit types (Off-Peak Bonus, Green Energy, Efficiency Bonus)
+
+### Data Models (shared/schema.ts)
+- Station, Charger, Fleet, Vehicle, ChargingSession, GridPricingWindow, EnergyCredit, Recommendation
+
+### API Endpoints (server/routes.ts)
+- GET /api/dashboard/stats - Dashboard statistics
+- GET /api/stations - List all charging stations
+- GET /api/fleets - List all fleets
+- GET /api/fleets/:id/economics - Fleet economics data with charts
+- GET /api/vehicles - List vehicles (optional fleetId filter)
+- GET /api/sessions - List charging sessions
+- GET /api/grid/pricing-windows - Grid pricing windows
+- GET /api/grid/current - Current grid window (peak/off-peak/super-off-peak)
+- GET /api/decisions/recommend - Charging recommendations
+- GET /api/credits - Energy credits (optional fleetId filter)
+
+### Design System
+- Dark theme with glassmorphism effects (backdrop-blur, glass borders)
+- Color palette: Electric cyan (#00E5CC), Emerald (#10B981), Purple accents
+- Custom components: GlassCard, MetricCard, StationCard, RecommendationCard, GlassTable
+- Animations via Framer Motion
