@@ -1,33 +1,37 @@
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { 
   Brain, 
   Zap, 
   Clock, 
-  MapPin, 
   TrendingDown,
   RefreshCw,
   Car,
-  Battery
+  Map,
+  Grid3X3,
+  ChevronDown,
+  ChevronUp
 } from "lucide-react";
 import { RecommendationCard, ComparisonCard } from "@/components/ui/recommendation-card";
 import { GlassCard, GlassCardHeader, GlassCardTitle } from "@/components/ui/glass-card";
-import { MetricCard } from "@/components/ui/metric-card";
 import { PricingBadge } from "@/components/ui/pricing-badge";
-import { CardSkeleton, MetricSkeleton } from "@/components/chart-container";
+import { CardSkeleton } from "@/components/chart-container";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
+import { VehicleCard, CriticalAlertsSection } from "@/components/ui/vehicle-card";
+import { FleetMap } from "@/components/ui/fleet-map";
 import { cn } from "@/lib/utils";
-import { apiRequest } from "@/lib/queryClient";
 import type { Recommendation, Vehicle, Fleet, GridWindowType } from "@shared/schema";
 
 export default function DecisionIntelligence() {
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>("");
   const [energyNeeded, setEnergyNeeded] = useState(25);
   const [selectedRecommendation, setSelectedRecommendation] = useState<string | null>(null);
+  const [fleetView, setFleetView] = useState<"map" | "grid">("map");
+  const [fleetSectionExpanded, setFleetSectionExpanded] = useState(true);
 
-  const { data: vehicles } = useQuery<Vehicle[]>({
+  const { data: vehicles, isLoading: vehiclesLoading } = useQuery<Vehicle[]>({
     queryKey: ["/api/vehicles"],
   });
 
@@ -62,6 +66,14 @@ export default function DecisionIntelligence() {
   const chargeWaitCost = energyNeeded * (nextWindow === "peak" ? 15.6 : 10.5);
   const savings = Math.max(0, chargeNowCost - chargeWaitCost);
 
+  const lowBatteryVehicles = vehicles?.filter(v => v.currentSoc <= 20) || [];
+
+  const handleFindCharger = (vehicleId: string) => {
+    setSelectedVehicleId(vehicleId);
+    const element = document.getElementById("recommendations-section");
+    element?.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
     <div className="min-h-screen pt-20 pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
@@ -90,7 +102,132 @@ export default function DecisionIntelligence() {
           </div>
         </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        {!vehiclesLoading && vehicles && lowBatteryVehicles.length > 0 && (
+          <CriticalAlertsSection 
+            vehicles={vehicles} 
+            onFindCharger={handleFindCharger}
+          />
+        )}
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="mb-8"
+        >
+          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl overflow-hidden">
+            <button
+              onClick={() => setFleetSectionExpanded(!fleetSectionExpanded)}
+              className="w-full p-6 flex items-center justify-between hover:bg-white/5 transition-colors"
+              data-testid="button-toggle-fleet-section"
+            >
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-400/20 to-blue-500/20 flex items-center justify-center">
+                  <Car className="w-6 h-6 text-cyan-400" />
+                </div>
+                <div className="text-left">
+                  <h2 className="text-xl font-black uppercase tracking-wider text-white">
+                    Live Fleet Status
+                  </h2>
+                  <p className="text-sm text-white/50">
+                    {vehicles?.length || 0} vehicles • {lowBatteryVehicles.length} low battery
+                  </p>
+                </div>
+              </div>
+              
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-1.5">
+                  <motion.span 
+                    className="w-2 h-2 rounded-full bg-[#00ff88] shadow-[0_0_8px_#00ff88]"
+                    animate={{ opacity: [1, 0.5, 1], scale: [1, 0.8, 1] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                  />
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#00ff88]">Live</span>
+                </div>
+                {fleetSectionExpanded ? (
+                  <ChevronUp className="w-5 h-5 text-white/50" />
+                ) : (
+                  <ChevronDown className="w-5 h-5 text-white/50" />
+                )}
+              </div>
+            </button>
+            
+            <AnimatePresence>
+              {fleetSectionExpanded && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="overflow-hidden"
+                >
+                  <div className="px-6 pb-6">
+                    <div className="flex items-center gap-2 mb-4">
+                      <button
+                        onClick={() => setFleetView("map")}
+                        className={cn(
+                          "flex items-center gap-2 px-5 py-2 text-xs font-semibold uppercase tracking-wider border-2 rounded transition-all",
+                          fleetView === "map"
+                            ? "bg-cyan-500/20 border-cyan-400 text-cyan-400"
+                            : "bg-transparent border-white/30 text-white hover:border-white/50"
+                        )}
+                        data-testid="button-view-map"
+                      >
+                        <Map className="w-4 h-4" />
+                        Map View
+                      </button>
+                      <button
+                        onClick={() => setFleetView("grid")}
+                        className={cn(
+                          "flex items-center gap-2 px-5 py-2 text-xs font-semibold uppercase tracking-wider border-2 rounded transition-all",
+                          fleetView === "grid"
+                            ? "bg-cyan-500/20 border-cyan-400 text-cyan-400"
+                            : "bg-transparent border-white/30 text-white hover:border-white/50"
+                        )}
+                        data-testid="button-view-grid"
+                      >
+                        <Grid3X3 className="w-4 h-4" />
+                        Grid View
+                      </button>
+                    </div>
+
+                    {fleetView === "map" && vehicles && (
+                      <FleetMap 
+                        vehicles={vehicles}
+                        onVehicleSelect={setSelectedVehicleId}
+                      />
+                    )}
+
+                    {fleetView === "grid" && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                        {vehiclesLoading ? (
+                          [...Array(8)].map((_, i) => (
+                            <CardSkeleton key={i} />
+                          ))
+                        ) : (
+                          vehicles?.slice(0, 12).map(vehicle => (
+                            <VehicleCard
+                              key={vehicle.id}
+                              vehicle={vehicle}
+                              critical={vehicle.currentSoc <= 20}
+                              onFindCharger={handleFindCharger}
+                              onViewOnMap={(id) => {
+                                setFleetView("map");
+                                setSelectedVehicleId(id);
+                              }}
+                            />
+                          ))
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </motion.div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8" id="recommendations-section">
           <GlassCard className="lg:col-span-1">
             <GlassCardHeader>
               <GlassCardTitle>Charging Parameters</GlassCardTitle>
@@ -118,7 +255,7 @@ export default function DecisionIntelligence() {
                         <div className="flex items-center gap-2">
                           <Car className="w-4 h-4" />
                           <span>{vehicle.registrationNumber}</span>
-                          <span className="text-white/50 text-xs">({vehicle.type})</span>
+                          <span className="text-white/50 text-xs">({Math.round(vehicle.currentSoc)}%)</span>
                         </div>
                       </SelectItem>
                     ))}

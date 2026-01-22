@@ -1,0 +1,1190 @@
+# VoltLink Enhancement: Live Fleet Map & Vehicle Cards - Implementation Guide
+
+## CRITICAL: Style & Integration Requirements
+
+**⚠️ MANDATORY DESIGN CONSISTENCY:**
+- **ALL new components MUST match the existing glassmorphism aesthetic** established in the original prompt
+- **Use the EXACT same design system**: dark backgrounds (#0a0a0a, #111111), glass effects, outlined buttons, futuristic typography
+- **These features are additions TO the existing Decision Intelligence page** - do NOT create a separate page
+- **Integrate seamlessly** with existing charging recommendations and scenario comparison views
+
+## Integration Point: Decision Intelligence Page Structure
+
+**Updated Decision Intelligence Page Layout:**
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  DECISION INTELLIGENCE                                           │
+│  [Existing Hero/Header Section]                                 │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                   │
+│  🚨 CRITICAL ALERTS (NEW - Only shows if vehicles ≤20% battery) │
+│  ┌───────────────────────────────────────────────────────────┐ │
+│  │ ⚠️  2 VEHICLES NEED IMMEDIATE CHARGING                    │ │
+│  │                                                             │ │
+│  │ [Glass Vehicle Card]    [Glass Vehicle Card]              │ │
+│  │  📸 Image               📸 Image                          │ │
+│  │  Nexon EV Alpha         Nexon EV Gamma                    │ │
+│  │  🔋 15% ⚠️              🔋 18% ⚠️                         │ │
+│  │  [FIND CHARGER]         [FIND CHARGER]                    │ │
+│  └───────────────────────────────────────────────────────────┘ │
+│                                                                   │
+│  LIVE FLEET STATUS (NEW - Collapsible glass section)            │
+│  ┌───────────────────────────────────────────────────────────┐ │
+│  │  [Toggle: MAP VIEW | GRID VIEW]                           │ │
+│  │                                                             │ │
+│  │  MAP VIEW (Futuristic dark map with glow markers)         │ │
+│  │  ┌─────────────────────────────────────────────────────┐ │ │
+│  │  │  🗺️  [Dark themed map with:]                        │ │ │
+│  │  │      • Blue glow markers (normal vehicles)           │ │ │
+│  │  │      • Red pulsing markers (low battery ≤20%)        │ │ │
+│  │  │      • Green markers (charging)                      │ │ │
+│  │  │      • Charging station icons                        │ │ │
+│  │  │                                                       │ │ │
+│  │  │  [Filter Controls - Glass buttons]                   │ │ │
+│  │  │  [○ All] [○ Low Battery] [○ Charging]               │ │ │
+│  │  └─────────────────────────────────────────────────────┘ │ │
+│  │                                                             │ │
+│  │  GRID VIEW (Glass vehicle cards in grid)                  │ │
+│  │  ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐       │ │
+│  │  │ Glass   │ │ Glass   │ │ Glass   │ │ Glass   │       │ │
+│  │  │ Card    │ │ Card    │ │ Card    │ │ Card    │       │ │
+│  │  │ 📸      │ │ 📸      │ │ 📸      │ │ 📸      │       │ │
+│  │  │ 85% 🔋  │ │ 65% 🔋  │ │ 45% 🔋  │ │ 15% ⚠️  │       │ │
+│  │  └─────────┘ └─────────┘ └─────────┘ └─────────┘       │ │
+│  └───────────────────────────────────────────────────────────┘ │
+│                                                                   │
+│  CHARGING RECOMMENDATIONS (EXISTING - Keep as is)                │
+│  ┌───────────────────────────────────────────────────────────┐ │
+│  │  "Charge Now vs Wait" comparison cards                    │ │
+│  │  [Existing recommendation cards]                          │ │
+│  └───────────────────────────────────────────────────────────┘ │
+│                                                                   │
+│  SCENARIO COMPARISON (EXISTING - Keep as is)                     │
+│  └───────────────────────────────────────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+**Key Integration Notes:**
+- New sections are ADDED ABOVE existing charging recommendations
+- Everything uses the same glass container styling
+- Low battery alerts appear first for urgency
+- Existing recommendation logic remains unchanged
+- Map and grid views are collapsible to not overwhelm the page
+
+## Design System Compliance (MUST FOLLOW EXACTLY)
+
+### Color Palette (From Original Prompt - DO NOT DEVIATE)
+```css
+/* Use these exact colors */
+--dark-bg: #0a0a0a;
+--dark-secondary: #111111;
+--dark-tertiary: #1a1a1a;
+--primary: #00d4ff;
+--accent: #0ea5e9;
+--success: #00ff88;
+--warning-orange: #f97316;
+--warning-red: #ff4444;
+--text-primary: #ffffff;
+--text-secondary: rgba(255, 255, 255, 0.7);
+--text-muted: rgba(255, 255, 255, 0.4);
+--glass-bg: rgba(255, 255, 255, 0.05);
+--glass-border: rgba(255, 255, 255, 0.1);
+```
+
+### Glass Effect (EXACT MATCH REQUIRED)
+```css
+/* Standard glass container - use this for ALL new containers */
+.glass-container {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.glass-container:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 32px rgba(0, 212, 255, 0.2);
+}
+```
+
+### Button Styles (EXACT MATCH FROM REFERENCE IMAGE)
+```css
+/* Primary outlined button - MUST match reference */
+.btn-outlined {
+  background: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  color: white;
+  padding: 12px 32px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+  font-size: 13px;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+.btn-outlined:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+}
+
+/* Small variant for vehicle cards */
+.btn-outlined-small {
+  padding: 8px 20px;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+/* Accent button (for urgent actions) */
+.btn-accent {
+  background: linear-gradient(135deg, #00d4ff, #0ea5e9);
+  border: none;
+  color: white;
+  padding: 12px 32px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+  font-size: 13px;
+  transition: all 0.3s ease;
+}
+
+.btn-accent:hover {
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+  transform: translateY(-2px);
+}
+```
+
+### Typography (EXACT MATCH REQUIRED)
+```css
+/* Headings - bold, uppercase, wide tracking */
+.section-heading {
+  font-size: 24px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: #ffffff;
+  margin-bottom: 24px;
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #ffffff;
+}
+
+.card-subtitle {
+  font-size: 12px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Large metrics (like battery percentage) */
+.metric-large {
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #00d4ff;
+}
+```
+
+## Component Specifications
+
+### 1. Critical Alerts Section (NEW)
+
+**Only shows when vehicles have ≤20% battery**
+```jsx
+// Component structure
+<div className="critical-alerts-section glass-container">
+  <div className="alert-header">
+    <span className="warning-icon">⚠️</span>
+    <h2 className="section-heading alert-heading">
+      {lowBatteryCount} VEHICLES NEED IMMEDIATE CHARGING
+    </h2>
+  </div>
+  
+  <div className="critical-vehicles-scroll">
+    {lowBatteryVehicles.map(vehicle => (
+      <VehicleCardCompact key={vehicle.id} vehicle={vehicle} critical />
+    ))}
+  </div>
+</div>
+
+// Styling
+.critical-alerts-section {
+  background: rgba(255, 68, 68, 0.1);
+  border: 2px solid rgba(255, 68, 68, 0.3);
+  margin-bottom: 32px;
+  padding: 24px;
+  box-shadow: 0 0 30px rgba(255, 68, 68, 0.2);
+}
+
+.alert-heading {
+  color: #ff4444;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.warning-icon {
+  font-size: 32px;
+  animation: pulse-warning 2s infinite;
+}
+
+@keyframes pulse-warning {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.1); }
+}
+
+.critical-vehicles-scroll {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  padding: 16px 0;
+  scroll-behavior: smooth;
+}
+```
+
+### 2. Live Fleet Status Section (NEW)
+```jsx
+<div className="fleet-status-section glass-container">
+  <div className="section-header">
+    <h2 className="section-heading">LIVE FLEET STATUS</h2>
+    
+    {/* View Toggle */}
+    <div className="view-toggle">
+      <button 
+        className={`btn-outlined-small ${view === 'map' ? 'active' : ''}`}
+        onClick={() => setView('map')}
+      >
+        MAP VIEW
+      </button>
+      <button 
+        className={`btn-outlined-small ${view === 'grid' ? 'active' : ''}`}
+        onClick={() => setView('grid')}
+      >
+        GRID VIEW
+      </button>
+    </div>
+  </div>
+  
+  {/* Map View */}
+  {view === 'map' && (
+    <div className="map-container glass-inner">
+      <FleetMap vehicles={vehicles} />
+      <MapControls />
+    </div>
+  )}
+  
+  {/* Grid View */}
+  {view === 'grid' && (
+    <div className="vehicles-grid">
+      {vehicles.map(vehicle => (
+        <VehicleCard key={vehicle.id} vehicle={vehicle} />
+      ))}
+    </div>
+  )}
+</div>
+
+// Styling
+.fleet-status-section {
+  margin-bottom: 32px;
+  padding: 32px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.view-toggle {
+  display: flex;
+  gap: 8px;
+}
+
+.view-toggle .btn-outlined-small.active {
+  background: rgba(0, 212, 255, 0.2);
+  border-color: #00d4ff;
+  color: #00d4ff;
+}
+
+.glass-inner {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  padding: 0;
+  overflow: hidden;
+}
+```
+
+### 3. Vehicle Card Component (NEW - Replaces Dropdown)
+
+**CRITICAL: Must match glassmorphism aesthetic exactly**
+```jsx
+const VehicleCard = ({ vehicle, critical = false, compact = false }) => {
+  const batteryColor = vehicle.battery_level <= 20 ? '#ff4444' : 
+                       vehicle.battery_level <= 50 ? '#f97316' : '#00ff88';
+  
+  return (
+    <div className={`vehicle-card glass-container ${critical ? 'critical' : ''}`}>
+      {/* Critical indicator */}
+      {critical && <div className="critical-bar" />}
+      
+      {/* Vehicle Image */}
+      <div className="vehicle-image-container">
+        <img 
+          src={vehicle.image_url || '/assets/vehicles/default-ev.jpg'} 
+          alt={vehicle.name}
+          className="vehicle-image"
+        />
+        
+        {/* Status Badge Overlay */}
+        <div className={`status-badge-overlay ${vehicle.status}`}>
+          {vehicle.status === 'charging' && '⚡ CHARGING'}
+          {vehicle.status === 'active' && '● ACTIVE'}
+          {vehicle.status === 'idle' && '○ IDLE'}
+        </div>
+      </div>
+      
+      {/* Vehicle Details */}
+      <div className="vehicle-details">
+        <h3 className="card-title">{vehicle.name}</h3>
+        <p className="card-subtitle">{vehicle.type}</p>
+        <p className="vehicle-id">ID: {vehicle.id}</p>
+        
+        {/* Battery Display - PROMINENT */}
+        <div className="battery-display">
+          <BatteryIcon level={vehicle.battery_level} />
+          <div className="battery-info">
+            <span className="metric-large" style={{ color: batteryColor }}>
+              {vehicle.battery_level}%
+            </span>
+            <span className="range-estimate">
+              {vehicle.estimated_range} KM RANGE
+            </span>
+          </div>
+        </div>
+        
+        {/* Low Battery Warning */}
+        {vehicle.battery_level <= 20 && (
+          <div className="low-battery-warning glass-inner">
+            <span className="warning-icon-small">⚠️</span>
+            <span className="warning-text">LOW BATTERY - CHARGE SOON</span>
+          </div>
+        )}
+        
+        {/* Quick Actions */}
+        <div className="card-actions">
+          <button 
+            className="btn-outlined-small"
+            onClick={() => centerMapOnVehicle(vehicle.id)}
+          >
+            VIEW ON MAP
+          </button>
+          <button 
+            className="btn-accent btn-outlined-small"
+            onClick={() => findNearestCharger(vehicle.id)}
+          >
+            FIND CHARGER
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Styling
+.vehicle-card {
+  min-width: 280px;
+  max-width: 320px;
+  padding: 20px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  position: relative;
+}
+
+.vehicle-card.critical {
+  border-color: rgba(255, 68, 68, 0.5);
+  box-shadow: 0 0 20px rgba(255, 68, 68, 0.3);
+}
+
+.critical-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #ff4444, #f97316);
+  border-radius: 12px 12px 0 0;
+}
+
+.vehicle-image-container {
+  width: 100%;
+  height: 160px;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  position: relative;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.vehicle-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.9);
+}
+
+.status-badge-overlay {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  backdrop-filter: blur(10px);
+}
+
+.status-badge-overlay.active {
+  background: rgba(0, 255, 136, 0.3);
+  border: 1px solid #00ff88;
+  color: #00ff88;
+}
+
+.status-badge-overlay.charging {
+  background: rgba(0, 212, 255, 0.3);
+  border: 1px solid #00d4ff;
+  color: #00d4ff;
+}
+
+.status-badge-overlay.idle {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.battery-display {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  margin: 16px 0;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.battery-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.range-estimate {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 600;
+}
+
+.low-battery-warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(255, 68, 68, 0.1);
+  border: 1px solid rgba(255, 68, 68, 0.3);
+  border-radius: 6px;
+  margin: 12px 0;
+}
+
+.warning-text {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #ff4444;
+}
+
+.card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.card-actions .btn-outlined-small {
+  flex: 1;
+}
+
+.vehicles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+  margin-top: 24px;
+}
+```
+
+### 4. Map Component (NEW)
+
+**CRITICAL: Dark futuristic theme matching glassmorphism**
+```jsx
+const FleetMap = ({ vehicles }) => {
+  const mapRef = useRef(null);
+  const [selectedVehicle, setSelectedVehicle] = useState(null);
+  
+  return (
+    <div className="fleet-map-wrapper">
+      {/* Map Container */}
+      <div ref={mapRef} className="fleet-map" />
+      
+      {/* Map Controls - Glass Style */}
+      <div className="map-controls glass-container">
+        <div className="filter-group">
+          <span className="filter-label">FILTERS:</span>
+          <button className="filter-btn btn-outlined-small active">
+            ALL VEHICLES
+          </button>
+          <button className="filter-btn btn-outlined-small">
+            LOW BATTERY
+          </button>
+          <button className="filter-btn btn-outlined-small">
+            CHARGING
+          </button>
+        </div>
+        
+        <div className="map-legend">
+          <div className="legend-item">
+            <span className="legend-dot" style={{ background: '#00d4ff' }} />
+            <span>Normal</span>
+          </div>
+          <div className="legend-item">
+            <span className="legend-dot" style={{ background: '#ff4444' }} />
+            <span>Low Battery</span>
+          </div>
+          <div className="legend-item">
+            <span className="legend-dot" style={{ background: '#00ff88' }} />
+            <span>Charging</span>
+          </div>
+        </div>
+        
+        <div className="realtime-indicator">
+          <span className="pulse-dot" />
+          <span>LIVE</span>
+        </div>
+      </div>
+      
+      {/* Vehicle Popup on Map Click */}
+      {selectedVehicle && (
+        <VehicleMapPopup vehicle={selectedVehicle} onClose={() => setSelectedVehicle(null)} />
+      )}
+    </div>
+  );
+};
+
+// Map Styling
+.fleet-map-wrapper {
+  position: relative;
+  width: 100%;
+  height: 600px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.fleet-map {
+  width: 100%;
+  height: 100%;
+  background: #0a0a0a;
+}
+
+/* For Mapbox - dark theme */
+.mapboxgl-map {
+  background: #0a0a0a !important;
+}
+
+.map-controls {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: rgba(255, 255, 255, 0.6);
+  margin-right: 8px;
+}
+
+.filter-btn {
+  padding: 6px 16px;
+  font-size: 10px;
+}
+
+.filter-btn.active {
+  background: rgba(0, 212, 255, 0.2);
+  border-color: #00d4ff;
+  color: #00d4ff;
+}
+
+.map-legend {
+  display: flex;
+  gap: 16px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 10px currentColor;
+}
+
+.realtime-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #00ff88;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #00ff88;
+  animation: pulse-live 2s infinite;
+  box-shadow: 0 0 10px #00ff88;
+}
+
+@keyframes pulse-live {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+```
+
+### 5. Custom Map Markers
+```javascript
+// Vehicle marker configuration
+const createVehicleMarker = (vehicle) => {
+  const isLowBattery = vehicle.battery_level <= 20;
+  const isCharging = vehicle.status === 'charging';
+  
+  const markerColor = isCharging ? '#00ff88' : 
+                      isLowBattery ? '#ff4444' : '#00d4ff';
+  
+  const markerSize = isLowBattery ? 16 : 12;
+  
+  // SVG marker with glow effect
+  const markerSVG = `
+    <svg width="${markerSize * 2}" height="${markerSize * 2}" viewBox="0 0 40 40">
+      <!-- Glow effect -->
+      <circle cx="20" cy="20" r="18" fill="${markerColor}" opacity="0.2"/>
+      <circle cx="20" cy="20" r="15" fill="${markerColor}" opacity="0.4"/>
+      
+      <!-- Main marker -->
+      <circle cx="20" cy="20" r="10" fill="${markerColor}" stroke="#fff" stroke-width="2"/>
+      
+      <!-- Warning indicator for low battery -->
+      ${isLowBattery ? `
+        <circle cx="28" cy="12" r="6" fill="#ff4444"/>
+        <text x="28" y="15" text-anchor="middle" font-size="8" fill="#fff" font-weight="bold">!</text>
+      ` : ''}
+      
+      <!-- Charging indicator -->
+      ${isCharging ? `
+        <text x="20" y="24" text-anchor="middle" font-size="12" fill="#fff">⚡</text>
+      ` : ''}
+    </svg>
+  `;
+  
+  return {
+    html: markerSVG,
+    className: `vehicle-marker ${isLowBattery ? 'low-battery' : ''} ${isCharging ? 'charging' : ''}`,
+    animation: isLowBattery ? 'urgent-pulse' : 'gentle-pulse'
+  };
+};
+
+// Marker animations
+.vehicle-marker {
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.vehicle-marker:hover {
+  transform: scale(1.2);
+}
+
+.vehicle-marker.low-battery {
+  animation: urgent-pulse 1.5s infinite;
+}
+
+.vehicle-marker.charging {
+  animation: gentle-pulse 2s infinite;
+}
+
+@keyframes urgent-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+@keyframes gentle-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.8; }
+}
+```
+
+### 6. Vehicle Map Popup (When Clicking Marker)
+```jsx
+const VehicleMapPopup = ({ vehicle, onClose }) => {
+  return (
+    <div className="map-popup glass-container">
+      <button className="popup-close" onClick={onClose}>×</button>
+      
+      <div className="popup-header">
+        <h4 className="card-title">{vehicle.name}</h4>
+        <span className={`status-badge-overlay ${vehicle.status}`}>
+          {vehicle.status}
+        </span>
+      </div>
+      
+      <div className="popup-body">
+        <div className="popup-stat">
+          <span className="stat-label">BATTERY</span>
+          <span className="metric-large" style={{ 
+            color: vehicle.battery_level <= 20 ? '#ff4444' : '#00ff88',
+            fontSize: '24px'
+          }}>
+            {vehicle.battery_level}%
+          </span>
+        </div>
+        
+        <div className="popup-stat">
+          <span className="stat-label">RANGE</span>
+          <span className="stat-value">{vehicle.estimated_range} KM</span>
+        </div>
+        
+        <div className="popup-stat">
+          <span className="stat-label">LOCATION</span>
+          <span className="stat-value">{vehicle.location.address}</span>
+        </div>
+      </div>
+      
+      <div className="popup-actions">
+        <button className="btn-outlined-small">VIEW DETAILS</button>
+        <button className="btn-accent btn-outlined-small">FIND CHARGER</button>
+      </div>
+    </div>
+  );
+};
+
+// Popup styling
+.map-popup {
+  position: absolute;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 300px;
+  padding: 20px;
+  z-index: 1000;
+  animation: popup-appear 0.3s ease;
+}
+
+@keyframes popup-appear {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.popup-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 24px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.popup-close:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: rotate(90deg);
+}
+
+.popup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.popup-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.popup-stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stat-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.stat-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.popup-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.popup-actions .btn-outlined-small {
+  flex: 1;
+}
+```
+
+## Fleet-Based Access Control
+
+### Backend Implementation
+```javascript
+// Add to existing API endpoints
+
+// Middleware to check fleet access
+const checkFleetAccess = async (req, res, next) => {
+  const userId = req.user?.id || req.query.userId; // For POC, can use query param
+  const fleetId = req.query.fleetId || req.params.fleetId;
+  
+  // For POC: Simple check
+  const hasAccess = await db.query(
+    'SELECT * FROM user_fleet_access WHERE user_id = ? AND fleet_id = ?',
+    [userId, fleetId]
+  );
+  
+  if (!hasAccess.length) {
+    return res.status(403).json({ error: 'Access denied to this fleet' });
+  }
+  
+  next();
+};
+
+// Get vehicles for user's accessible fleets
+app.get('/api/vehicles/live', async (req, res) => {
+  const userId = req.query.userId; // For POC
+  
+  const vehicles = await db.query(`
+    SELECT v.*, vl.latitude, vl.longitude, vl.battery_level, 
+           vl.status, vl.estimated_range, vl.last_updated
+    FROM vehicles v
+    LEFT JOIN vehicle_live_data vl ON v.id = vl.vehicle_id
+    WHERE v.fleet_id IN (
+      SELECT fleet_id FROM user_fleet_access WHERE user_id = ?
+    )
+    ORDER BY vl.battery_level ASC
+  `, [userId]);
+  
+  res.json(vehicles);
+});
+```
+
+### Frontend Implementation
+```javascript
+// In Decision Intelligence page component
+
+const DecisionIntelligencePage = () => {
+  const [vehicles, setVehicles] = useState([]);
+  const [selectedFleet, setSelectedFleet] = useState(null);
+  const [view, setView] = useState('map'); // 'map' or 'grid'
+  const userId = getCurrentUserId(); // From auth context
+  
+  // Load vehicles on mount and set up polling
+  useEffect(() => {
+    loadVehicles();
+    
+    // Poll every 10 seconds for live updates
+    const interval = setInterval(loadVehicles, 10000);
+    
+    return () => clearInterval(interval);
+  }, [selectedFleet]);
+  
+  const loadVehicles = async () => {
+    try {
+      const response = await fetch(`/api/vehicles/live?userId=${userId}`);
+      const data = await response.json();
+      setVehicles(data);
+    } catch (error) {
+      console.error('Failed to load vehicles:', error);
+    }
+  };
+  
+  // Filter vehicles
+  const lowBatteryVehicles = vehicles.filter(v => v.battery_level <= 20);
+  const normalVehicles = vehicles.filter(v => v.battery_level > 20);
+  
+  return (
+    <div className="decision-intelligence-page">
+      {/* Page Header */}
+      <div className="page-header">
+        <h1 className="section-heading">DECISION INTELLIGENCE</h1>
+      </div>
+      
+      {/* Critical Alerts - Only show if low battery vehicles exist */}
+      {lowBatteryVehicles.length > 0 && (
+        <div className="critical-alerts-section glass-container">
+          <div className="alert-header">
+            <span className="warning-icon">⚠️</span>
+            <h2 className="section-heading alert-heading">
+              {lowBatteryVehicles.length} VEHICLES NEED IMMEDIATE CHARGING
+            </h2>
+          </div>
+          
+          <div className="critical-vehicles-scroll">
+            {lowBatteryVehicles.map(vehicle => (
+              <VehicleCard 
+                key={vehicle.id} 
+                vehicle={vehicle} 
+                critical={true}
+                compact={true}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+      
+      {/* Live Fleet Status */}
+      <div className="fleet-status-section glass-container">
+        <div className="section-header">
+          <h2 className="section-heading">LIVE FLEET STATUS</h2>
+          
+          <div className="view-toggle">
+            <button 
+              className={`btn-outlined-small ${view === 'map' ? 'active' : ''}`}
+              onClick={() => setView('map')}
+            >
+              MAP VIEW
+            </button>
+            <button 
+              className={`btn-outlined-small ${view === 'grid' ? 'active' : ''}`}
+              onClick={() => setView('grid')}
+            >
+              GRID VIEW
+            </button>
+          </div>
+        </div>
+        
+        {view === 'map' ? (
+          <div className="map-container glass-inner">
+            <FleetMap vehicles={vehicles} />
+          </div>
+        ) : (
+          <div className="vehicles-grid">
+            {vehicles.map(vehicle => (
+              <VehicleCard key={vehicle.id} vehicle={vehicle} />
+            ))}
+          </div>
+        )}
+      </div>
+      
+      {/* EXISTING: Charging Recommendations Section */}
+      <div className="charging-recommendations-section glass-container">
+        <h2 className="section-heading">CHARGING RECOMMENDATIONS</h2>
+        {/* Keep existing recommendation cards */}
+      </div>
+      
+      {/* EXISTING: Scenario Comparison Section */}
+      <div className="scenario-comparison-section glass-container">
+        <h2 className="section-heading">SCENARIO COMPARISON</h2>
+        {/* Keep existing comparison UI */}
+      </div>
+    </div>
+  );
+};
+```
+
+## Enhanced Dummy Data
+```javascript
+// Add to existing dummy data generation
+
+const generateVehicleDummyData = () => {
+  const fleets = ['FLEET001', 'FLEET002'];
+  const vehicleTypes = [
+    { name: 'Tata Nexon EV', image: '/assets/vehicles/nexon-ev.jpg' },
+    { name: 'MG ZS EV', image: '/assets/vehicles/mg-zs.jpg' },
+    { name: 'Hyundai Kona', image: '/assets/vehicles/kona.jpg' },
+    { name: 'Mahindra e-Verito', image: '/assets/vehicles/everito.jpg' }
+  ];
+  
+  const bangaloreLocations = [
+    { lat: 12.9716, lng: 77.5946, address: 'Koramangala' },
+    { lat: 12.9352, lng: 77.6245, address: 'Whitefield' },
+    { lat: 12.9698, lng: 77.7500, address: 'HSR Layout' },
+    { lat: 12.9141, lng: 77.6411, address: 'BTM Layout' },
+    { lat: 13.0358, lng: 77.5970, address: 'Indiranagar' },
+    { lat: 12.9767, lng: 77.5993, address: 'MG Road' },
+    { lat: 12.9279, lng: 77.6271, address: 'Bommanahalli' },
+    { lat: 13.0210, lng: 77.6387, address: 'Marathahalli' }
+  ];
+  
+  const vehicles = [];
+  
+  for (let i = 1; i <= 12; i++) {
+    const vehicleType = vehicleTypes[i % vehicleTypes.length];
+    const location = bangaloreLocations[i % bangaloreLocations.length];
+    const batteryLevel = i <= 3 ? 
+      Math.floor(Math.random() * 20) + 5 : // Low battery for first 3
+      Math.floor(Math.random() * 80) + 20; // Normal for rest
+    
+    const status = batteryLevel <= 20 ? 'idle' : 
+                   i % 4 === 0 ? 'charging' : 'active';
+    
+    vehicles.push({
+      id: `VH${String(i).padStart(3, '0')}`,
+      name: `${vehicleType.name.split(' ')[0]} ${String.fromCharCode(65 + i)}`,
+      type: vehicleType.name,
+      fleet_id: fleets[i % 2],
+      battery_level: batteryLevel,
+      status: status,
+      location: {
+        lat: location.lat + (Math.random() - 0.5) * 0.01,
+        lng: location.lng + (Math.random() - 0.5) * 0.01,
+        address: location.address
+      },
+      estimated_range: Math.floor(batteryLevel * 4), // 4km per 1% battery
+      last_updated: new Date().toISOString(),
+      image_url: vehicleType.image,
+      charging_station_id: status === 'charging' ? `STN${String(i).padStart(3, '0')}` : null
+    });
+  }
+  
+  return vehicles;
+};
+
+// User-Fleet access mapping for POC
+const userFleetAccess = [
+  { user_id: 'USER001', fleet_id: 'FLEET001', role: 'admin' },
+  { user_id: 'USER002', fleet_id: 'FLEET002', role: 'operator' }
+];
+```
+
+## Mobile Responsiveness
+```css
+/* Ensure all new components are mobile-friendly */
+
+@media (max-width: 768px) {
+  .critical-vehicles-scroll,
+  .vehicles-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .vehicle-card {
+    max-width: 100%;
+  }
+  
+  .map-controls {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .fleet-map-wrapper {
+    height: 400px;
+  }
+  
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  
+  .view-toggle {
+    width: 100%;
+  }
+  
+  .view-toggle button {
+    flex: 1;
+  }
+}
+```
+
+## Implementation Checklist
+
+**CRITICAL - MUST FOLLOW:**
+- [ ] All new components use exact glassmorphism styling from original prompt
+- [ ] All buttons match outlined style from reference image
+- [ ] All typography uses uppercase, wide tracking, bold weights
+- [ ] Dark theme colors (#0a0a0a, #111111) used throughout
+- [ ] New sections are ADDED TO existing Decision Intelligence page
+- [ ] Low battery vehicles (≤20%) are prominently highlighted
+- [ ] Map uses dark futuristic theme
+- [ ] Vehicle cards replace any existing dropdown selectors
+- [ ] Fleet-based filtering works on backend
+- [ ] Real-time updates poll every 10 seconds
+- [ ] Mobile responsive design maintained
+
+**Integration into existing page:**
+1. Add new sections ABOVE existing charging recommendations
+2. Keep all existing recommendation and scenario comparison logic
+3. New features enhance, not replace, existing decision intelligence
+4. Maintain consistent visual language throughout entire page
+
+Please implement these features ensuring they seamlessly integrate into the existing Decision Intelligence page while maintaining the futuristic glassmorphism aesthetic established in the original design system.
