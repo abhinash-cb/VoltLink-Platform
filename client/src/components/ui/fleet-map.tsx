@@ -134,7 +134,7 @@ function VehiclePopup({ vehicle, onClose }: { vehicle: Vehicle; onClose: () => v
       initial={{ opacity: 0, scale: 0.9, y: 10 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.9, y: 10 }}
-      className="absolute z-20 left-1/2 bottom-24 -translate-x-1/2 w-80 bg-[#0d1f1a]/95 backdrop-blur-xl border border-emerald-500/30 rounded-xl overflow-hidden shadow-[0_8px_32px_rgba(16,185,129,0.3)]"
+      className="absolute z-20 left-1/2 bottom-24 -translate-x-1/2 w-80 bg-black/90 backdrop-blur-xl border border-white/20 rounded-xl overflow-hidden shadow-[0_8px_32px_rgba(0,212,255,0.2)]"
     >
       <div className="p-4">
         <button 
@@ -148,9 +148,9 @@ function VehiclePopup({ vehicle, onClose }: { vehicle: Vehicle; onClose: () => v
         <div className="flex items-center justify-between mb-3">
           <div>
             <h3 className="text-sm font-bold uppercase tracking-wide text-white">{vehicle.registrationNumber}</h3>
-            <p className="text-xs text-emerald-400/70">{vehicle.type}</p>
+            <p className="text-xs text-cyan-400/70">{vehicle.type}</p>
           </div>
-          <div className="px-2 py-1 bg-emerald-500/20 border border-emerald-500/40 rounded text-xs font-bold text-emerald-400">
+          <div className="px-2 py-1 bg-cyan-500/20 border border-cyan-500/40 rounded text-xs font-bold text-cyan-400">
             {isCharging ? "CHARGING" : "T2"}
           </div>
         </div>
@@ -167,7 +167,7 @@ function VehiclePopup({ vehicle, onClose }: { vehicle: Vehicle; onClose: () => v
         </div>
         
         <button 
-          className="w-full mt-4 px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 rounded-lg text-xs font-semibold uppercase tracking-wider text-white flex items-center justify-center gap-2 transition-colors"
+          className="w-full mt-4 px-4 py-2.5 bg-cyan-500 hover:bg-cyan-400 rounded-lg text-xs font-semibold uppercase tracking-wider text-white flex items-center justify-center gap-2 transition-colors"
           data-testid="button-popup-find-charger"
         >
           <Navigation className="w-4 h-4" />
@@ -222,7 +222,7 @@ export function FleetMap({ vehicles, filter = "all", onFilterChange, onVehicleSe
   return (
     <div className="relative w-full h-[550px] rounded-xl overflow-hidden">
       <div className="absolute top-4 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2 p-2 bg-[#0d1f1a]/80 backdrop-blur-md border border-emerald-500/20 rounded-lg">
+        <div className="flex items-center gap-2 p-2 bg-black/60 backdrop-blur-md border border-white/10 rounded-lg">
           {(["all", "low-battery", "charging"] as const).map((f) => (
             <button
               key={f}
@@ -230,7 +230,7 @@ export function FleetMap({ vehicles, filter = "all", onFilterChange, onVehicleSe
               className={cn(
                 "px-4 py-2 text-[10px] font-semibold uppercase tracking-wider rounded-md transition-all",
                 activeFilter === f
-                  ? "bg-emerald-500 text-white shadow-[0_0_15px_rgba(16,185,129,0.4)]"
+                  ? "bg-cyan-500 text-white shadow-[0_0_15px_rgba(0,212,255,0.4)]"
                   : "bg-transparent text-white/60 hover:text-white hover:bg-white/10"
               )}
               data-testid={`button-filter-${f}`}
@@ -242,13 +242,13 @@ export function FleetMap({ vehicles, filter = "all", onFilterChange, onVehicleSe
           ))}
         </div>
         
-        <div className="flex items-center gap-2 px-3 py-2 bg-[#0d1f1a]/80 backdrop-blur-md border border-emerald-500/20 rounded-lg">
+        <div className="flex items-center gap-2 px-3 py-2 bg-black/60 backdrop-blur-md border border-white/10 rounded-lg">
           <motion.span 
-            className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]"
+            className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#00d4ff]"
             animate={{ opacity: [1, 0.4, 1], scale: [1, 0.8, 1] }}
             transition={{ duration: 1.5, repeat: Infinity }}
           />
-          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Live</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Live</span>
         </div>
       </div>
 
@@ -259,13 +259,13 @@ export function FleetMap({ vehicles, filter = "all", onFilterChange, onVehicleSe
       >
         <defs>
           <linearGradient id="mapGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#051510" />
-            <stop offset="50%" stopColor="#082018" />
-            <stop offset="100%" stopColor="#051812" />
+            <stop offset="0%" stopColor="#0a0f14" />
+            <stop offset="50%" stopColor="#0d1318" />
+            <stop offset="100%" stopColor="#0a1015" />
           </linearGradient>
           
           <pattern id="gridPattern" width="60" height="60" patternUnits="userSpaceOnUse">
-            <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#1a4035" strokeWidth="0.8" />
+            <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#1e2a35" strokeWidth="0.8" />
           </pattern>
           
           <filter id="mapGlow">
@@ -281,7 +281,7 @@ export function FleetMap({ vehicles, filter = "all", onFilterChange, onVehicleSe
         
         <rect width="100%" height="100%" fill="url(#gridPattern)" opacity="0.5" />
         
-        <g stroke="#1a4a3a" strokeWidth="3" opacity="0.6">
+        <g stroke="#2a3a4a" strokeWidth="3" opacity="0.7">
           <path d="M 0 180 Q 200 200 400 180 T 900 200" fill="none" />
           <path d="M 0 350 Q 300 330 500 350 T 900 340" fill="none" />
           <path d="M 200 0 Q 220 150 200 300 T 220 550" fill="none" />
@@ -289,7 +289,7 @@ export function FleetMap({ vehicles, filter = "all", onFilterChange, onVehicleSe
           <path d="M 700 0 Q 720 180 700 350 T 710 550" fill="none" />
         </g>
         
-        <g stroke="#1a4a3a" strokeWidth="1" opacity="0.4">
+        <g stroke="#2a3a4a" strokeWidth="1" opacity="0.5">
           <path d="M 0 100 L 300 90 Q 400 85 500 100 L 900 95" fill="none" />
           <path d="M 0 450 L 250 460 Q 450 470 650 455 L 900 460" fill="none" />
           <path d="M 100 0 L 90 200 Q 85 350 100 550" fill="none" />
@@ -298,7 +298,7 @@ export function FleetMap({ vehicles, filter = "all", onFilterChange, onVehicleSe
           <path d="M 800 0 L 810 180 Q 805 350 820 550" fill="none" />
         </g>
         
-        <g fill="#0f2922" opacity="0.7">
+        <g fill="#121a22" opacity="0.8">
           <rect x="50" y="50" width="80" height="60" rx="2" />
           <rect x="160" y="80" width="50" height="40" rx="2" />
           <rect x="250" y="40" width="100" height="80" rx="2" />
@@ -324,7 +324,7 @@ export function FleetMap({ vehicles, filter = "all", onFilterChange, onVehicleSe
           <rect x="850" y="400" width="40" height="80" rx="2" />
         </g>
         
-        <g stroke="#10b981" strokeWidth="0.5" opacity="0.15">
+        <g stroke="#3a4a5a" strokeWidth="0.5" opacity="0.3">
           <rect x="52" y="52" width="76" height="56" rx="1" fill="none" />
           <rect x="252" y="42" width="96" height="76" rx="1" fill="none" />
           <rect x="502" y="32" width="86" height="66" rx="1" fill="none" />
@@ -349,13 +349,13 @@ export function FleetMap({ vehicles, filter = "all", onFilterChange, onVehicleSe
           />
         ))}
         
-        <g opacity="0.4">
-          <text x="120" y="75" fill="#3a6b5a" fontSize="8" fontWeight="500" letterSpacing="1">DISTRICT A</text>
-          <text x="550" y="55" fill="#3a6b5a" fontSize="8" fontWeight="500" letterSpacing="1">SECTOR 12</text>
-          <text x="350" y="260" fill="#3a6b5a" fontSize="8" fontWeight="500" letterSpacing="1">CENTRAL</text>
-          <text x="650" y="260" fill="#3a6b5a" fontSize="8" fontWeight="500" letterSpacing="1">TECH PARK</text>
-          <text x="180" y="445" fill="#3a6b5a" fontSize="8" fontWeight="500" letterSpacing="1">MARINA</text>
-          <text x="500" y="430" fill="#3a6b5a" fontSize="8" fontWeight="500" letterSpacing="1">INDUSTRIAL</text>
+        <g opacity="0.5">
+          <text x="120" y="75" fill="#4a6a7a" fontSize="8" fontWeight="500" letterSpacing="1">DISTRICT A</text>
+          <text x="550" y="55" fill="#4a6a7a" fontSize="8" fontWeight="500" letterSpacing="1">SECTOR 12</text>
+          <text x="350" y="260" fill="#4a6a7a" fontSize="8" fontWeight="500" letterSpacing="1">CENTRAL</text>
+          <text x="650" y="260" fill="#4a6a7a" fontSize="8" fontWeight="500" letterSpacing="1">TECH PARK</text>
+          <text x="180" y="445" fill="#4a6a7a" fontSize="8" fontWeight="500" letterSpacing="1">MARINA</text>
+          <text x="500" y="430" fill="#4a6a7a" fontSize="8" fontWeight="500" letterSpacing="1">INDUSTRIAL</text>
         </g>
       </svg>
 
@@ -368,9 +368,9 @@ export function FleetMap({ vehicles, filter = "all", onFilterChange, onVehicleSe
         )}
       </AnimatePresence>
       
-      <div className="absolute bottom-4 left-4 px-4 py-2 bg-[#0d1f1a]/80 backdrop-blur-md border border-emerald-500/20 rounded-lg">
+      <div className="absolute bottom-4 left-4 px-4 py-2 bg-black/60 backdrop-blur-md border border-white/10 rounded-lg">
         <div className="flex items-center gap-3">
-          <MapPin className="w-4 h-4 text-emerald-400" />
+          <MapPin className="w-4 h-4 text-cyan-400" />
           <span className="text-xs text-white/80 font-medium">
             {filteredVehicles.length} vehicle{filteredVehicles.length !== 1 ? "s" : ""} in view
           </span>
@@ -379,13 +379,13 @@ export function FleetMap({ vehicles, filter = "all", onFilterChange, onVehicleSe
       
       <div className="absolute bottom-4 right-4 flex gap-2">
         <button 
-          className="w-10 h-10 bg-[#0d1f1a]/80 backdrop-blur-md border border-emerald-500/20 rounded-lg flex items-center justify-center text-emerald-400/60 hover:text-emerald-400 hover:border-emerald-500/40 transition-colors"
+          className="w-10 h-10 bg-black/60 backdrop-blur-md border border-white/10 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:border-white/30 transition-colors"
           data-testid="button-zoom-in"
         >
           <span className="text-lg font-light">+</span>
         </button>
         <button 
-          className="w-10 h-10 bg-[#0d1f1a]/80 backdrop-blur-md border border-emerald-500/20 rounded-lg flex items-center justify-center text-emerald-400/60 hover:text-emerald-400 hover:border-emerald-500/40 transition-colors"
+          className="w-10 h-10 bg-black/60 backdrop-blur-md border border-white/10 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:border-white/30 transition-colors"
           data-testid="button-zoom-out"
         >
           <span className="text-lg font-light">−</span>
