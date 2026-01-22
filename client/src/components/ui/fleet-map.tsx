@@ -25,15 +25,14 @@ function VehicleMarker({ vehicle, x, y, onClick, isSelected }: VehicleMarkerProp
   const isLowBattery = batteryLevel <= 20;
   const isCharging = vehicle.totalChargingSessions % 5 === 0;
   
-  const markerColor = isCharging ? "#10b981" : isLowBattery ? "#ef4444" : "#10b981";
-  const glowColor = isCharging ? "rgba(16, 185, 129, 0.6)" : isLowBattery ? "rgba(239, 68, 68, 0.6)" : "rgba(16, 185, 129, 0.4)";
-  const size = isLowBattery ? 28 : 24;
+  const markerColor = isCharging ? "#00d4ff" : isLowBattery ? "#ef4444" : "#00d4ff";
+  const size = isLowBattery ? 14 : 12;
   
   return (
     <motion.g
       initial={{ scale: 0, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
-      whileHover={{ scale: 1.15 }}
+      whileHover={{ scale: 1.2 }}
       style={{ cursor: "pointer" }}
       data-testid={`marker-vehicle-${vehicle.id}`}
       onClick={(e) => {
@@ -41,82 +40,65 @@ function VehicleMarker({ vehicle, x, y, onClick, isSelected }: VehicleMarkerProp
         onClick();
       }}
     >
-      <defs>
-        <filter id={`glow-${vehicle.id}`} x="-100%" y="-100%" width="300%" height="300%">
-          <feGaussianBlur stdDeviation="8" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-        <radialGradient id={`gradient-${vehicle.id}`} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor={markerColor} stopOpacity="0.9" />
-          <stop offset="70%" stopColor={markerColor} stopOpacity="0.7" />
-          <stop offset="100%" stopColor={markerColor} stopOpacity="0.5" />
-        </radialGradient>
-      </defs>
-      
       <circle
         cx={x}
         cy={y}
-        r={size + 20}
+        r={24}
         fill="rgba(0,0,0,0.01)"
         style={{ cursor: "pointer", pointerEvents: "all" }}
       />
       
-      <motion.circle
-        cx={x}
-        cy={y}
-        r={size + 12}
-        fill={glowColor}
-        opacity={0.3}
-        animate={isLowBattery ? { 
-          r: [size + 12, size + 20, size + 12],
-          opacity: [0.3, 0.5, 0.3]
-        } : {}}
-        transition={{ duration: 2, repeat: Infinity }}
-        style={{ pointerEvents: "none" }}
-      />
+      {isLowBattery && (
+        <motion.circle
+          cx={x}
+          cy={y}
+          r={size + 6}
+          fill="none"
+          stroke={markerColor}
+          strokeWidth={1}
+          opacity={0.4}
+          animate={{ r: [size + 6, size + 12, size + 6], opacity: [0.4, 0.1, 0.4] }}
+          transition={{ duration: 2, repeat: Infinity }}
+          style={{ pointerEvents: "none" }}
+        />
+      )}
       
       <circle
         cx={x}
         cy={y}
         r={size}
-        fill={`url(#gradient-${vehicle.id})`}
-        filter={`url(#glow-${vehicle.id})`}
+        fill={markerColor}
+        opacity={0.9}
         style={{ pointerEvents: "none" }}
       />
       
       <circle
         cx={x}
         cy={y}
-        r={size - 3}
+        r={size - 2}
         fill="none"
-        stroke="rgba(255,255,255,0.3)"
+        stroke="rgba(255,255,255,0.4)"
         strokeWidth={1}
         style={{ pointerEvents: "none" }}
       />
       
-      <g transform={`translate(${x - 8}, ${y - 10})`} style={{ pointerEvents: "none" }}>
+      <g transform={`translate(${x - 4}, ${y - 5})`} style={{ pointerEvents: "none" }}>
         <path 
-          d="M10 0L4 10h4l-2 10L16 8h-5l1-8z" 
+          d="M5 0L2 5h2l-1 5L8 4H5.5l.5-4z" 
           fill="#fff"
           opacity={0.95}
         />
       </g>
       
       {isSelected && (
-        <motion.circle
+        <circle
           cx={x}
           cy={y}
-          r={size + 8}
+          r={size + 4}
           fill="none"
           stroke="#fff"
-          strokeWidth={2}
-          strokeDasharray="6 4"
-          animate={{ rotate: 360 }}
-          transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
-          style={{ transformOrigin: `${x}px ${y}px`, pointerEvents: "none" }}
+          strokeWidth={1.5}
+          style={{ pointerEvents: "none" }}
         />
       )}
     </motion.g>
