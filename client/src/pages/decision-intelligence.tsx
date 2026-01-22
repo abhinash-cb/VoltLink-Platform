@@ -221,11 +221,11 @@ export default function DecisionIntelligence() {
                                     data-testid={`vehicle-card-${vehicle.id}`}
                                   >
                                     <div className="flex gap-3">
-                                      <div className="w-14 h-10 rounded bg-[#252525] flex-shrink-0 overflow-hidden">
+                                      <div className="w-14 h-12 rounded bg-[#252525] flex-shrink-0 p-1.5">
                                         <img 
                                           src={vehicleImages[vehicle.type] || tataNexonImg}
                                           alt={vehicle.type}
-                                          className="w-full h-full object-cover"
+                                          className="w-full h-full object-contain"
                                         />
                                       </div>
                                       <div className="flex-1 min-w-0">
