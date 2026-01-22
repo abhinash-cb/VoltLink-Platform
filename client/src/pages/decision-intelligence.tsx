@@ -240,7 +240,7 @@ export default function DecisionIntelligence() {
                                               color: batteryColor 
                                             }}
                                           >
-                                            {vehicle.currentSoc}%
+                                            {Math.round(vehicle.currentSoc)}%
                                           </span>
                                         </div>
                                         <div className="text-[10px] text-white/40 truncate mt-0.5">
@@ -251,7 +251,7 @@ export default function DecisionIntelligence() {
                                             <div 
                                               className="h-full rounded-full transition-all"
                                               style={{ 
-                                                width: `${vehicle.currentSoc}%`,
+                                                width: `${Math.round(vehicle.currentSoc)}%`,
                                                 backgroundColor: batteryColor
                                               }}
                                             />
