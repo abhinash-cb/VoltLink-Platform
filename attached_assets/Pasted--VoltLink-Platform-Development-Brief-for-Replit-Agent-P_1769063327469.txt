@@ -1,0 +1,401 @@
+# VoltLink Platform - Development Brief for Replit Agent
+
+## Project Overview
+Build VoltLink: a B2B grid-aware EV charging decision intelligence platform with a futuristic glassmorphism UI and refined experience. The platform should have a complete backend architecture ready for real data integration, but currently operate with realistic dummy data.
+
+## Core Positioning
+VoltLink is a **decision intelligence layer** that:
+- Aggregates multi-CPO charging data
+- Computes charging economics at vehicle and fleet levels
+- Provides grid-aware time-based pricing recommendations
+- Generates explainable charging decisions
+
+**What we're NOT building**: Charger control systems, payment processing, billing engines, or live grid integration.
+
+## Visual Design System (CRITICAL)
+
+### Design Aesthetic: Futuristic Glassmorphism
+Inspired by the reference image, create a modern, tech-forward interface with:
+
+**Glass-like Elements:**
+- Glassmorphism effect: `backdrop-filter: blur(20px)` with semi-transparent backgrounds
+- Cards with: `background: rgba(255, 255, 255, 0.05)` or `rgba(0, 0, 0, 0.3)`
+- Subtle borders: `border: 1px solid rgba(255, 255, 255, 0.1)`
+- Box shadows with glow effects: `box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3)`
+
+**Color Palette:**
+- Base: Very dark background (#0a0a0a, #111111)
+- Accent: Electric blue (#00d4ff, #0ea5e9), Neon green (#00ff88, #10b981)
+- Grid pricing indicators: Red/orange for peak (#ff4444, #f97316), Green/cyan for off-peak (#00ff88, #06b6d4)
+- Text: White primary, gray-400 secondary, rgba(255,255,255,0.7) muted
+- Gradients: Subtle radial gradients for depth (dark blue to black, purple to black)
+
+**Typography:**
+- Headings: Bold, uppercase, large tracking (letter-spacing)
+- Primary font: 'Inter', 'Sora', 'Space Grotesk', or 'Outfit' (modern, geometric sans-serif)
+- Font weights: 700-900 for headings, 400-500 for body
+- Numbers/metrics: Extra bold (font-weight: 800-900), large size
+
+**Button Styles (EXACT MATCH TO REFERENCE):**
+```css
+/* Primary outlined button */
+.btn-primary {
+  background: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  color: white;
+  padding: 12px 32px;
+  border-radius: 4px; /* Slight rounding, not too round */
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+  font-size: 13px;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+.btn-primary:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+}
+
+/* Accent button (for CTAs) */
+.btn-accent {
+  background: linear-gradient(135deg, #00d4ff, #0ea5e9);
+  border: none;
+  /* Rest same as primary */
+}
+```
+
+**Navigation Style:**
+- Minimal top navigation with outlined borders
+- Navigation items with border-right separators
+- Transparent/semi-transparent background with blur
+- Active state: subtle highlight or underline
+
+**Card Design:**
+- Glass-like cards with blur backdrop
+- Hover effect: slight glow, border brightness increase
+- Inner shadows for depth
+- Floating appearance with larger shadows
+
+**Spacing & Layout:**
+- Generous padding and margins
+- Wide letter-spacing on headings
+- Ample white space
+- Grid layouts with gaps (gap: 24px or more)
+
+**Visual Effects:**
+- Smooth transitions (0.3s ease)
+- Glow effects on hover (box-shadow with color)
+- Gradient overlays on images
+- Subtle animations: fade-in, slide-up on scroll
+- Loading states: skeleton loaders with shimmer effect
+
+**Hero Section Style:**
+- Large, bold typography with dramatic imagery background
+- Stats/metrics prominently displayed (large numbers, uppercase labels)
+- Gradient overlays on background images
+- CTA buttons in outlined style
+
+## Technical Architecture Requirements
+
+### Backend Structure (API-First, Service-Oriented)
+
+**Technology Stack:**
+- Backend: Node.js with Express or NestJS (preferred for structure)
+- Database: SQLite for POC (structured for easy PostgreSQL migration)
+- API: RESTful, well-documented endpoints
+- Architecture: Service-oriented with clear separation of concerns
+
+**Required Services (as separate modules/services):**
+
+1. **Data Ingestion Service**
+   - CPO adapter endpoints (mock 2-3 Indian CPOs like Tata Power EZ Charge, Statiq, ChargeZone)
+   - Fleet/vehicle master data endpoints
+   - Grid pricing configuration endpoints
+   - All external data normalized to canonical internal schemas
+
+2. **Charging Economics Service**
+   - Session-level cost computation (energy × price)
+   - Vehicle-level ₹/km calculation
+   - Fleet-level aggregations (daily/weekly spend, cost variance)
+   - Expose computation APIs for downstream consumption
+
+3. **Grid Pricing Service**
+   - Time-window evaluation (peak/off-peak)
+   - Pricing adjustment logic based on time windows
+   - Session tagging with grid context
+
+4. **Decision Intelligence Service**
+   - Rule-based decision logic (primary)
+   - Lightweight scenario scoring (can be simple algorithmic scoring for POC)
+   - "Charge now vs wait" scenario evaluation
+   - Ranked charging recommendations with explainable rationale
+
+5. **Energy Credits Service**
+   - Session-level credit computation
+   - Fleet-level credit aggregation
+   - ONDC-compatible ledger data structure (as JSON schema)
+
+**Data Models (design for scalability):**
+- Stations (id, name, location, CPO, base_price_per_kwh, charger_types, availability)
+- Chargers (id, station_id, type, power_kw, status)
+- Vehicles (id, fleet_id, type, efficiency_km_per_kwh, battery_capacity_kwh)
+- Fleets (id, name, total_vehicles, operator)
+- ChargingSessions (id, vehicle_id, station_id, charger_id, start_time, end_time, energy_kwh, grid_window, total_cost)
+- GridPricingWindows (id, window_type, start_hour, end_hour, price_multiplier)
+- EnergyCredits (id, session_id, fleet_id, credits_earned, timestamp)
+
+**API Endpoints to Implement:**
+```
+GET  /api/stations - List all charging stations (multi-CPO view)
+GET  /api/stations/:id - Station details with chargers
+GET  /api/fleets - List fleets
+GET  /api/fleets/:id - Fleet details with vehicles
+GET  /api/fleets/:id/economics - Fleet charging economics
+GET  /api/vehicles/:id/economics - Vehicle charging economics
+GET  /api/sessions - Charging sessions with filters
+POST /api/decisions/recommend - Get charging recommendations
+GET  /api/decisions/compare - Compare charging scenarios
+GET  /api/grid/pricing-windows - Current grid pricing windows
+GET  /api/credits/fleet/:id - Fleet energy credits
+```
+
+### Frontend Requirements (Futuristic Glassmorphism Experience)
+
+**Technology:**
+- React with TypeScript
+- **Styling: Tailwind CSS** (primary) with custom glassmorphism utilities
+- Framer Motion for smooth animations
+- Recharts for data visualization (styled to match glass aesthetic)
+- Lucide React for icons
+- Optional: Add custom CSS for advanced glass effects
+
+**Custom Tailwind Configuration:**
+```javascript
+// Add to tailwind.config.js
+module.exports = {
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#00d4ff',
+        'accent': '#0ea5e9',
+        'success': '#00ff88',
+        'warning': '#ff4444',
+        'dark': {
+          100: '#1a1a1a',
+          200: '#111111',
+          300: '#0a0a0a'
+        }
+      },
+      fontFamily: {
+        'sans': ['Inter', 'system-ui', 'sans-serif'],
+      },
+      backdropBlur: {
+        'glass': '20px',
+      },
+      letterSpacing: {
+        'widest': '0.15em',
+      }
+    }
+  },
+  plugins: [
+    // Add custom utilities for glassmorphism
+  ]
+}
+```
+
+**Required Views/Pages:**
+
+1. **Dashboard (Home)** - Hero Style
+   - Dramatic hero section with gradient overlay background
+   - Large heading: "INTELLIGENT CHARGING" or similar (uppercase, bold, wide tracking)
+   - Key metrics in large bold numbers with labels (like 25 CLIENTS, 40+ ENTERPRISES)
+   - Real-time grid pricing indicator (Peak/Off-Peak with glow effect)
+   - Glass cards for quick stats: Total Fleet Vehicles, Active Sessions, Today's Cost, Weekly Spend
+   - Recent sessions in glass-style table
+   - Fleet economics chart with glass container
+
+2. **Charging Network View**
+   - Multi-CPO station grid with glass cards
+   - Futuristic filter panel (glass container, outlined buttons)
+   - Station cards: glass effect, hover glow, CPO badge, price highlighted
+   - Grid pricing impact indicator with color glow
+   - Distance and availability with icons
+
+3. **Fleet Economics View**
+   - Glass cards for aggregated metrics
+   - Cost breakdown charts in glass containers
+   - Time window comparison (Peak vs Off-Peak) with color-coded sections
+   - Date range selector with outlined style
+   - Cost per km analysis with gradient backgrounds
+
+4. **Vehicle Details View**
+   - Individual vehicle card with glass effect
+   - Charging history timeline with glass nodes
+   - ₹/km trend chart (line chart with glow effect)
+   - Efficiency metrics in glass stat cards
+
+5. **Decision Intelligence View** (Key differentiator)
+   - "Charge Now vs Wait" comparison in side-by-side glass cards
+   - Recommended options ranked (glass cards with hover glow)
+   - Each recommendation showing:
+     - Station name with distance badge
+     - Current price with grid window indicator (glowing badge)
+     - Cost savings highlighted in accent color
+     - Rationale text in muted color
+   - Scenario comparison with toggle switches (glass style)
+
+6. **Energy Credits View**
+   - Credit balance in large bold numbers (hero style)
+   - Credit earning history in glass table
+   - ONDC-ready badge with glow effect
+   - Session-to-credit visualization
+
+**UI Components to Build:**
+
+**Core Glass Components:**
+```jsx
+// GlassCard
+<div className="backdrop-blur-glass bg-white/5 border border-white/10 rounded-lg p-6 shadow-2xl hover:border-white/20 transition-all">
+  {children}
+</div>
+
+// OutlinedButton (matching reference)
+<button className="bg-transparent border-2 border-white/30 text-white px-8 py-3 rounded uppercase tracking-widest text-sm font-semibold hover:bg-white/10 hover:border-white/50 transition-all">
+  Get Started
+</button>
+
+// MetricDisplay (large numbers like in reference)
+<div className="text-center">
+  <div className="text-6xl font-black tracking-tight">25</div>
+  <div className="text-sm uppercase tracking-widest text-white/60 mt-2">Clients</div>
+</div>
+
+// GridPricingBadge (with glow)
+<span className="inline-flex items-center px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wide
+  bg-red-500/20 border border-red-500/50 text-red-400 shadow-[0_0_20px_rgba(255,68,68,0.3)]">
+  Peak Pricing
+</span>
+```
+
+**Specific Components:**
+- GlassCard (reusable glass container)
+- OutlinedButton (primary button style from reference)
+- AccentButton (gradient CTA button)
+- MetricCard (large number display with label)
+- StationCard (glass card with hover glow)
+- PricingWindowBadge (with appropriate glow color)
+- RecommendationCard (decision output with glass effect)
+- GlassTable (data table with glass styling)
+- ChartContainer (glass wrapper for charts)
+- HeroSection (dramatic heading with background)
+- FilterPanel (glass sidebar/panel)
+- NavigationBar (outlined, transparent with blur)
+
+**Animation Requirements:**
+- Page transitions: fade-in (0.5s)
+- Card hover: scale(1.02) + glow increase
+- Button hover: glow effect
+- Number counters: animate from 0 on mount
+- Scroll animations: fade-up for cards
+- Loading states: shimmer effect on skeletons
+
+### Dummy Data Requirements
+
+**Generate realistic dummy data for:**
+- 15-20 charging stations across 3 CPOs (Tata Power EZ Charge, Statiq, ChargeZone)
+- Stations in major Indian cities (Mumbai, Delhi, Bangalore, Pune, Hyderabad)
+- Pricing range: ₹8-₹18 per kWh
+- 3-5 fleets with 5-10 vehicles each
+- Vehicle types: Tata Nexon EV, MG ZS EV, Hyundai Kona, Mahindra e-Verito
+- 50-100 charging sessions over past 30 days
+- Grid windows: Peak (9 AM - 6 PM, 6 PM - 10 PM), Off-Peak (10 PM - 9 AM)
+- Peak multiplier: 1.3x, Off-Peak multiplier: 0.7x
+
+**Ensure data demonstrates:**
+- Cost variance across grid windows
+- Different vehicle efficiencies
+- Multi-CPO charging patterns
+- Clear decision scenarios (charge now vs wait examples)
+
+### Implementation Guidelines
+
+**Code Quality:**
+- Clean, modular code with clear separation of concerns
+- Service layer pattern (business logic separate from routes)
+- Type safety (TypeScript interfaces/types)
+- Error handling on all API endpoints
+- Input validation
+- Comments for complex logic
+
+**Scalability Readiness:**
+- Database schema designed for real data (proper foreign keys, indexes)
+- Environment variables for configuration
+- Easy to swap dummy data services with real API integrations
+- API versioning consideration (/api/v1/...)
+- Pagination-ready endpoints (even if dummy data is small)
+
+**Demo Readiness:**
+- Seed script to populate dummy data
+- Consistent, deterministic data (same each run unless refreshed)
+- Clear README with setup instructions
+- API documentation (consider Swagger/OpenAPI spec)
+
+**Visual Polish Checklist:**
+- ✅ All cards have glass effect (blur, transparency, border)
+- ✅ All buttons match outlined style from reference
+- ✅ Typography is bold, uppercase for headings with wide tracking
+- ✅ Dark theme with proper contrast
+- ✅ Hover states have glow effects
+- ✅ Grid pricing indicators have colored glows
+- ✅ Smooth transitions on all interactive elements
+- ✅ Hero sections with dramatic imagery/gradients
+- ✅ Metrics displayed in large, bold numbers
+- ✅ Navigation is minimal with outlined borders
+
+## Success Criteria
+
+The platform should demonstrate:
+1. ✅ Futuristic glassmorphism UI matching reference aesthetic
+2. ✅ Unified multi-CPO charging network view
+3. ✅ Clear charging economics at all levels (station/vehicle/fleet)
+4. ✅ Grid-aware pricing impact visualization with glow effects
+5. ✅ Explainable charging recommendations in glass cards
+6. ✅ Smooth animations and transitions throughout
+7. ✅ Well-structured backend ready for real data integration
+8. ✅ Stable, repeatable demo experience
+9. ✅ Responsive design working on desktop and mobile
+
+## Deliverables
+
+- Fully functional full-stack application running in Replit
+- Futuristic glassmorphism UI with all specified design elements
+- Clean, organized codebase with clear folder structure
+- Populated dummy data demonstrating all features
+- Responsive UI working on desktop and mobile
+- API endpoints tested and working
+- README with architecture overview and setup instructions
+
+## Key Differentiators to Highlight in UI
+
+- **Decision-First**: Not just analytics, but actionable recommendations (hero messaging)
+- **Grid-Aware**: Clear visualization of time-based pricing impact (glowing badges)
+- **Multi-CPO**: Unified view across charging networks (glass cards)
+- **Economics-Focused**: Cost visibility at every level (bold metrics)
+- **ONDC-Ready**: Future settlement capability (badge with glow effect)
+- **Futuristic Design**: Modern glassmorphism that stands out from typical B2B platforms
+
+## Design Inspiration Summary
+Match the aesthetic of the reference image:
+- Dark, tech-forward atmosphere
+- Glass-like transparency with blur effects
+- Outlined buttons with no fill
+- Bold, uppercase headings with wide tracking
+- Large metric displays
+- Dramatic backgrounds with gradient overlays
+- Subtle glow effects on interactive elements
+- Professional yet futuristic B2B design
+
+Please build this with meticulous attention to both the glassmorphism visual style and technical foundation. The goal is a stunning, futuristic demo that impresses stakeholders while having the proper architecture to scale to production.
