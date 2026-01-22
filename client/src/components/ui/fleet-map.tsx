@@ -26,13 +26,13 @@ function VehicleMarker({ vehicle, x, y, onClick, isSelected }: VehicleMarkerProp
   const isCharging = vehicle.totalChargingSessions % 5 === 0;
   
   const markerColor = isCharging ? "#00d4ff" : isLowBattery ? "#ef4444" : "#00d4ff";
-  const size = isLowBattery ? 14 : 12;
+  const size = 10;
   
   return (
     <motion.g
       initial={{ scale: 0, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
-      whileHover={{ scale: 1.2 }}
+      whileHover={{ scale: 1.3 }}
       style={{ cursor: "pointer" }}
       data-testid={`marker-vehicle-${vehicle.id}`}
       onClick={(e) => {
@@ -43,7 +43,7 @@ function VehicleMarker({ vehicle, x, y, onClick, isSelected }: VehicleMarkerProp
       <circle
         cx={x}
         cy={y}
-        r={24}
+        r={20}
         fill="rgba(0,0,0,0.01)"
         style={{ cursor: "pointer", pointerEvents: "all" }}
       />
@@ -52,12 +52,12 @@ function VehicleMarker({ vehicle, x, y, onClick, isSelected }: VehicleMarkerProp
         <motion.circle
           cx={x}
           cy={y}
-          r={size + 6}
+          r={size + 4}
           fill="none"
           stroke={markerColor}
           strokeWidth={1}
-          opacity={0.4}
-          animate={{ r: [size + 6, size + 12, size + 6], opacity: [0.4, 0.1, 0.4] }}
+          opacity={0.3}
+          animate={{ r: [size + 4, size + 10, size + 4], opacity: [0.3, 0.1, 0.3] }}
           transition={{ duration: 2, repeat: Infinity }}
           style={{ pointerEvents: "none" }}
         />
@@ -68,25 +68,27 @@ function VehicleMarker({ vehicle, x, y, onClick, isSelected }: VehicleMarkerProp
         cy={y}
         r={size}
         fill={markerColor}
-        opacity={0.9}
+        opacity={0.6}
+        stroke="#0a0f14"
+        strokeWidth={2}
         style={{ pointerEvents: "none" }}
       />
       
       <circle
         cx={x}
         cy={y}
-        r={size - 2}
+        r={size - 1}
         fill="none"
-        stroke="rgba(255,255,255,0.4)"
-        strokeWidth={1}
+        stroke="rgba(255,255,255,0.25)"
+        strokeWidth={0.5}
         style={{ pointerEvents: "none" }}
       />
       
-      <g transform={`translate(${x - 4}, ${y - 5})`} style={{ pointerEvents: "none" }}>
+      <g transform={`translate(${x - 3}, ${y - 4})`} style={{ pointerEvents: "none" }}>
         <path 
-          d="M5 0L2 5h2l-1 5L8 4H5.5l.5-4z" 
+          d="M4 0L1.5 4h1.5l-.8 4L6.5 3H4.5l.5-3z" 
           fill="#fff"
-          opacity={0.95}
+          opacity={0.9}
         />
       </g>
       
