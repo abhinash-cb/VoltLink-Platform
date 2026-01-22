@@ -8,8 +8,6 @@ import {
   TrendingDown,
   RefreshCw,
   Car,
-  Map,
-  Grid3X3,
   ChevronDown,
   ChevronUp
 } from "lucide-react";
@@ -28,7 +26,6 @@ export default function DecisionIntelligence() {
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>("");
   const [energyNeeded, setEnergyNeeded] = useState(25);
   const [selectedRecommendation, setSelectedRecommendation] = useState<string | null>(null);
-  const [fleetView, setFleetView] = useState<"map" | "grid">("map");
   const [fleetSectionExpanded, setFleetSectionExpanded] = useState(true);
 
   const { data: vehicles, isLoading: vehiclesLoading } = useQuery<Vehicle[]>({
@@ -166,65 +163,50 @@ export default function DecisionIntelligence() {
                   className="overflow-hidden"
                 >
                   <div className="px-6 pb-6">
-                    <div className="flex items-center gap-2 mb-4">
-                      <button
-                        onClick={() => setFleetView("map")}
-                        className={cn(
-                          "flex items-center gap-2 px-5 py-2 text-xs font-semibold uppercase tracking-wider border-2 rounded transition-all",
-                          fleetView === "map"
-                            ? "bg-cyan-500/20 border-cyan-400 text-cyan-400"
-                            : "bg-transparent border-white/30 text-white hover:border-white/50"
-                        )}
-                        data-testid="button-view-map"
-                      >
-                        <Map className="w-4 h-4" />
-                        Map View
-                      </button>
-                      <button
-                        onClick={() => setFleetView("grid")}
-                        className={cn(
-                          "flex items-center gap-2 px-5 py-2 text-xs font-semibold uppercase tracking-wider border-2 rounded transition-all",
-                          fleetView === "grid"
-                            ? "bg-cyan-500/20 border-cyan-400 text-cyan-400"
-                            : "bg-transparent border-white/30 text-white hover:border-white/50"
-                        )}
-                        data-testid="button-view-grid"
-                      >
-                        <Grid3X3 className="w-4 h-4" />
-                        Grid View
-                      </button>
-                    </div>
-
-                    {fleetView === "map" && vehicles && (
-                      <FleetMap 
-                        vehicles={vehicles}
-                        stations={stations}
-                        onVehicleSelect={setSelectedVehicleId}
-                      />
-                    )}
-
-                    {fleetView === "grid" && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                        {vehiclesLoading ? (
-                          [...Array(8)].map((_, i) => (
-                            <CardSkeleton key={i} />
-                          ))
-                        ) : (
-                          vehicles?.slice(0, 12).map(vehicle => (
-                            <VehicleCard
-                              key={vehicle.id}
-                              vehicle={vehicle}
-                              critical={vehicle.currentSoc <= 20}
-                              onFindCharger={handleFindCharger}
-                              onViewOnMap={(id) => {
-                                setFleetView("map");
-                                setSelectedVehicleId(id);
-                              }}
-                            />
-                          ))
+                    <div className="flex flex-col lg:flex-row gap-4">
+                      <div className="w-full lg:w-[70%]">
+                        {vehicles && (
+                          <FleetMap 
+                            vehicles={vehicles}
+                            stations={stations}
+                            onVehicleSelect={setSelectedVehicleId}
+                          />
                         )}
                       </div>
-                    )}
+                      
+                      <div className="w-full lg:w-[30%] flex flex-col">
+                        <div className="flex items-center justify-between mb-3">
+                          <h4 className="text-xs font-bold uppercase tracking-wider text-white/70">
+                            Fleet Vehicles
+                          </h4>
+                          <span className="text-xs text-white/50">
+                            Sorted by charge level
+                          </span>
+                        </div>
+                        <div className="flex-1 overflow-y-auto max-h-[500px] space-y-3 pr-1 scrollbar-thin">
+                          {vehiclesLoading ? (
+                            [...Array(6)].map((_, i) => (
+                              <CardSkeleton key={i} />
+                            ))
+                          ) : (
+                            [...(vehicles || [])]
+                              .sort((a, b) => a.currentSoc - b.currentSoc)
+                              .map(vehicle => (
+                                <VehicleCard
+                                  key={vehicle.id}
+                                  vehicle={vehicle}
+                                  critical={vehicle.currentSoc <= 20}
+                                  onFindCharger={handleFindCharger}
+                                  onViewOnMap={(id) => {
+                                    setSelectedVehicleId(id);
+                                  }}
+                                  compact
+                                />
+                              ))
+                          )}
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </motion.div>
               )}
