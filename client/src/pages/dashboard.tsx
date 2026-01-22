@@ -39,7 +39,7 @@ export default function Dashboard() {
         <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 via-transparent to-emerald-500/10" />
         <div className="absolute inset-0 grid-lines opacity-50" />
         
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-16 md:py-24">
+        <div className="relative w-full px-4 sm:px-8 lg:px-14 py-16 md:py-24">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -55,7 +55,7 @@ export default function Dashboard() {
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {statsLoading ? (
               <>
                 <MetricSkeleton />
@@ -84,7 +84,7 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 -mt-8">
+      <div className="w-full px-4 sm:px-8 lg:px-14 -mt-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           {statsLoading ? (
             <>

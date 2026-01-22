@@ -73,7 +73,7 @@ export default function EnergyCredits() {
         <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 via-transparent to-cyan-500/10" />
         <div className="absolute inset-0 grid-lines opacity-30" />
         
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-16">
+        <div className="relative w-full px-4 sm:px-8 lg:px-14 py-12 md:py-16">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -122,7 +122,7 @@ export default function EnergyCredits() {
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+      <div className="w-full px-4 sm:px-8 lg:px-14">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
           {Object.entries(creditTypeConfig).map(([type, config]) => {
             const Icon = config.icon;
