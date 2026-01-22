@@ -362,7 +362,7 @@ export function FleetMap({ vehicles, stations = [], filter = "all", onFilterChan
       ref={containerRef}
       className={cn(
         "relative w-full rounded-xl overflow-hidden",
-        isFullscreen ? "h-screen" : "h-[550px]"
+        isFullscreen ? "h-screen" : "h-full"
       )}
     >
       <style>{`
