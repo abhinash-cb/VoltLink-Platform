@@ -22,6 +22,20 @@ import { FleetMap } from "@/components/ui/fleet-map";
 import { cn } from "@/lib/utils";
 import type { Recommendation, Vehicle, Fleet, GridWindowType, Station } from "@shared/schema";
 
+import tataNexonImg from "@/assets/images/tata-nexon-ev.jpg";
+import mgZsImg from "@/assets/images/mg-zs-ev.jpg";
+import hyundaiKonaImg from "@/assets/images/hyundai-kona.jpg";
+import mahindraEveritoImg from "@/assets/images/mahindra-everito.jpg";
+import bydAtto3Img from "@/assets/images/byd-atto3.jpg";
+
+const vehicleImages: Record<string, string> = {
+  "Tata Nexon EV": tataNexonImg,
+  "MG ZS EV": mgZsImg,
+  "Hyundai Kona": hyundaiKonaImg,
+  "Mahindra e-Verito": mahindraEveritoImg,
+  "BYD Atto 3": bydAtto3Img,
+};
+
 export default function DecisionIntelligence() {
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>("");
   const [energyNeeded, setEnergyNeeded] = useState(25);
@@ -230,24 +244,12 @@ export default function DecisionIntelligence() {
                                     data-testid={`vehicle-card-${vehicle.id}`}
                                   >
                                     <div className="flex gap-3">
-                                      <div className="w-14 h-10 rounded bg-[#252525] flex-shrink-0 flex items-center justify-center">
-                                        <svg 
-                                          width="32" 
-                                          height="20" 
-                                          viewBox="0 0 32 20" 
-                                          fill="none"
-                                          className="text-white/40"
-                                        >
-                                          <path 
-                                            d="M6 14h2a2 2 0 1 0 0-4H6m20 4h-2a2 2 0 1 1 0-4h2M4 10h24M8 6h12l4 4H4l4-4z" 
-                                            stroke="currentColor" 
-                                            strokeWidth="1.5" 
-                                            strokeLinecap="round" 
-                                            strokeLinejoin="round"
-                                          />
-                                          <circle cx="9" cy="14" r="2" fill="currentColor"/>
-                                          <circle cx="23" cy="14" r="2" fill="currentColor"/>
-                                        </svg>
+                                      <div className="w-14 h-10 rounded bg-[#252525] flex-shrink-0 overflow-hidden">
+                                        <img 
+                                          src={vehicleImages[vehicle.type] || tataNexonImg}
+                                          alt={vehicle.type}
+                                          className="w-full h-full object-cover"
+                                        />
                                       </div>
                                       <div className="flex-1 min-w-0">
                                         <div className="flex items-center justify-between gap-2">
