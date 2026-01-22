@@ -145,11 +145,11 @@ export default function DecisionIntelligence() {
               
               <div className="flex items-center gap-1.5">
                 <motion.span 
-                  className="w-2 h-2 rounded-full bg-[#00ff88] shadow-[0_0_8px_#00ff88]"
-                  animate={{ opacity: [1, 0.5, 1], scale: [1, 0.8, 1] }}
-                  transition={{ duration: 2, repeat: Infinity }}
+                  className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#00d4ff]"
+                  animate={{ opacity: [1, 0.4, 1], scale: [1, 0.8, 1] }}
+                  transition={{ duration: 1.5, repeat: Infinity }}
                 />
-                <span className="text-xs font-bold uppercase tracking-wider text-[#00ff88]">Live</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">Live</span>
               </div>
             </div>
             
