@@ -424,24 +424,13 @@ export function FleetMap({ vehicles, stations = [], filter = "all", onFilterChan
           ))}
         </div>
         
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 px-3 py-2 bg-black/60 backdrop-blur-md border border-white/10 rounded-lg">
-            <motion.span 
-              className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#00d4ff]"
-              animate={{ opacity: [1, 0.4, 1], scale: [1, 0.8, 1] }}
-              transition={{ duration: 1.5, repeat: Infinity }}
-            />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Live</span>
-          </div>
-          
-          <button
-            onClick={toggleFullscreen}
-            className="w-10 h-10 bg-black/60 backdrop-blur-md border border-white/10 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:border-white/30 transition-colors"
-            data-testid="button-fullscreen"
-          >
-            {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-          </button>
-        </div>
+        <button
+          onClick={toggleFullscreen}
+          className="w-10 h-10 bg-black/60 backdrop-blur-md border border-white/10 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:border-white/30 transition-colors"
+          data-testid="button-fullscreen"
+        >
+          {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+        </button>
       </div>
 
       <div ref={mapContainerRef} className="w-full h-full" data-testid="map-container" />
