@@ -88,8 +88,15 @@ Preferred communication style: Simple, everyday language.
 1. **Dashboard Page** - Hero section with animated gradient background, key metrics (fleet size, active sessions, daily costs, credits)
 2. **Charging Network Page** - Grid of 20+ charging stations across 3 CPOs (Tata Power EZ Charge, Statiq, ChargeZone), with search/filter by city and CPO
 3. **Fleet Economics Page** - Fleet cost analysis with interactive charts, daily spend breakdown, peak vs off-peak spending comparison
-4. **Decision Intelligence Page** - AI-powered charging recommendations with "Charge Now vs Wait" comparison, explainable rationale
+4. **Decision Intelligence Page** - AI-powered charging recommendations with "Charge Now vs Wait" comparison, explainable rationale, Live Fleet Status with Map/Grid views, Critical Alerts for low battery vehicles
 5. **Energy Credits Page** - ONDC-compatible credit tracking with three credit types (Off-Peak Bonus, Green Energy, Efficiency Bonus)
+
+### New Components (January 2026)
+- **VehicleCard** (`client/src/components/ui/vehicle-card.tsx`) - Glassmorphism vehicle card with battery indicator, status badges, and action buttons
+- **FleetMap** (`client/src/components/ui/fleet-map.tsx`) - Dark-themed SVG map with color-coded vehicle markers, filter controls, and vehicle popups
+- **CriticalAlertsSection** - Shows vehicles with ≤20% battery requiring immediate charging
+- Color palette: Electric cyan (#00d4ff), Red (#ff4444), Green (#00ff88), Orange (#f97316)
+- All components use Lucide icons (no emoji) and include data-testid attributes for testing
 
 ### Data Models (shared/schema.ts)
 - Station, Charger, Fleet, Vehicle, ChargingSession, GridPricingWindow, EnergyCredit, Recommendation
