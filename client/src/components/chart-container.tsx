@@ -36,7 +36,7 @@ export function ChartContainer({
               </h3>
             )}
             {subtitle && (
-              <p className="text-xs text-white/40 mt-1">{subtitle}</p>
+              <p className="text-sm text-white/40 mt-1">{subtitle}</p>
             )}
           </div>
           {action}

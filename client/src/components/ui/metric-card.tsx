@@ -65,12 +65,12 @@ export function MetricCard({
           >
             {value}
           </motion.div>
-          <div className="text-xs uppercase tracking-widest text-white/50 mt-2 font-medium">
+          <div className="text-sm uppercase tracking-widest text-white/50 mt-2 font-medium">
             {label}
           </div>
           {trend && (
             <div className={cn(
-              "text-xs mt-2 font-semibold",
+              "text-sm mt-2 font-semibold",
               trend.isPositive ? "text-emerald-400" : "text-red-400"
             )}>
               {trend.isPositive ? "+" : ""}{trend.value}%

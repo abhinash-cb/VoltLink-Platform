@@ -146,7 +146,7 @@ export default function DecisionIntelligence() {
                   animate={{ opacity: [1, 0.4, 1], scale: [1, 0.8, 1] }}
                   transition={{ duration: 1.5, repeat: Infinity }}
                 />
-                <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">Live</span>
+                <span className="text-sm font-bold uppercase tracking-wider text-cyan-400">Live</span>
               </div>
             </div>
             
@@ -168,7 +168,7 @@ export default function DecisionIntelligence() {
                       <h4 className="text-sm font-semibold text-white">
                         Fleet Vehicles
                       </h4>
-                      <span className="text-xs text-white/50 uppercase tracking-wider">
+                      <span className="text-sm text-white/50 uppercase tracking-wider">
                         {vehicles?.length || 0} total
                       </span>
                     </div>
@@ -227,11 +227,11 @@ export default function DecisionIntelligence() {
                                       </div>
                                       <div className="flex-1 min-w-0">
                                         <div className="flex items-center justify-between gap-2">
-                                          <span className="text-xs font-medium text-white truncate">
+                                          <span className="text-sm font-medium text-white truncate">
                                             {vehicle.registrationNumber}
                                           </span>
                                           <span 
-                                            className="text-xs font-bold px-1.5 py-0.5 rounded"
+                                            className="text-sm font-bold px-1.5 py-0.5 rounded"
                                             style={{ 
                                               backgroundColor: `${batteryColor}20`,
                                               color: batteryColor 
@@ -240,7 +240,7 @@ export default function DecisionIntelligence() {
                                             {Math.round(vehicle.currentSoc)}%
                                           </span>
                                         </div>
-                                        <div className="text-xs text-white/40 truncate mt-0.5">
+                                        <div className="text-sm text-white/40 truncate mt-0.5">
                                           {vehicle.type}
                                         </div>
                                         <div className="flex items-center justify-between mt-1.5">
@@ -253,7 +253,7 @@ export default function DecisionIntelligence() {
                                               }}
                                             />
                                           </div>
-                                          <span className="text-xs text-white/40 ml-2">
+                                          <span className="text-sm text-white/40 ml-2">
                                             {estimatedRange} km
                                           </span>
                                         </div>
@@ -265,7 +265,7 @@ export default function DecisionIntelligence() {
                     )}
                   </div>
                   
-                  <div className="p-3 border-t border-white/10 flex items-center justify-center gap-4 text-xs text-white/50">
+                  <div className="p-3 border-t border-white/10 flex items-center justify-center gap-4 text-sm text-white/50">
                     <span className="flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-emerald-500" />
                       {vehicles?.filter(v => v.currentSoc > 50).length || 0} Good
@@ -324,7 +324,7 @@ export default function DecisionIntelligence() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <h4 className="text-white font-bold text-sm truncate">{selectedVehicle.registrationNumber}</h4>
-                          <p className="text-white/50 text-xs truncate">{selectedVehicle.type}</p>
+                          <p className="text-white/50 text-sm truncate">{selectedVehicle.type}</p>
                           <div className="flex items-center gap-2 mt-2">
                             <div className="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
                               <motion.div 
@@ -348,7 +348,7 @@ export default function DecisionIntelligence() {
               
               <div className="space-y-6">
                 <div>
-                  <label className="text-xs uppercase tracking-widest text-white/50 mb-3 block">
+                  <label className="text-sm uppercase tracking-widest text-white/50 mb-3 block">
                     {selectedVehicleId ? "Change Vehicle" : "Select Vehicle"}
                   </label>
                   <div className="space-y-2 max-h-[180px] overflow-y-auto pr-1 custom-scrollbar">
@@ -400,7 +400,7 @@ export default function DecisionIntelligence() {
                                 {vehicle.registrationNumber}
                               </span>
                               <span className={cn(
-                                "text-xs font-bold flex-shrink-0",
+                                "text-sm font-bold flex-shrink-0",
                                 vehicle.currentSoc <= 20 ? "text-red-400" : vehicle.currentSoc <= 50 ? "text-orange-400" : "text-emerald-400"
                               )}>
                                 {Math.round(vehicle.currentSoc)}%
@@ -423,7 +423,7 @@ export default function DecisionIntelligence() {
 
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <label className="text-xs uppercase tracking-widest text-white/50">
+                  <label className="text-sm uppercase tracking-widest text-white/50">
                     Energy Needed
                   </label>
                   <span className="text-cyan-400 font-bold">{energyNeeded} kWh</span>
@@ -437,7 +437,7 @@ export default function DecisionIntelligence() {
                   className="py-4"
                   data-testid="slider-energy"
                 />
-                <div className="flex justify-between text-xs text-white/40 mt-1">
+                <div className="flex justify-between text-sm text-white/40 mt-1">
                   <span>5 kWh</span>
                   <span>60 kWh</span>
                 </div>
@@ -479,7 +479,7 @@ export default function DecisionIntelligence() {
               </div>
               <div>
                 <GlassCardTitle>Recommended Stations</GlassCardTitle>
-                <p className="text-xs text-white/40 mt-0.5">
+                <p className="text-sm text-white/40 mt-0.5">
                   Ranked by cost savings, distance, and availability
                 </p>
               </div>
@@ -515,7 +515,7 @@ export default function DecisionIntelligence() {
               </div>
               <div>
                 <h3 className="font-semibold text-white">Grid-Aware</h3>
-                <p className="text-xs text-white/50">Real-time pricing optimization</p>
+                <p className="text-sm text-white/50">Real-time pricing optimization</p>
               </div>
             </div>
             <p className="text-sm text-white/60">
@@ -530,7 +530,7 @@ export default function DecisionIntelligence() {
               </div>
               <div>
                 <h3 className="font-semibold text-white">Cost Savings</h3>
-                <p className="text-xs text-white/50">Up to 30% reduction</p>
+                <p className="text-sm text-white/50">Up to 30% reduction</p>
               </div>
             </div>
             <p className="text-sm text-white/60">
@@ -545,7 +545,7 @@ export default function DecisionIntelligence() {
               </div>
               <div>
                 <h3 className="font-semibold text-white">Explainable AI</h3>
-                <p className="text-xs text-white/50">Transparent decision logic</p>
+                <p className="text-sm text-white/50">Transparent decision logic</p>
               </div>
             </div>
             <p className="text-sm text-white/60">

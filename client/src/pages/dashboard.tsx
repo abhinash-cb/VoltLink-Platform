@@ -293,7 +293,7 @@ export default function Dashboard() {
                     >
                       <div className="flex items-center justify-between mb-2">
                         <span className="font-semibold text-white">{fleet.name}</span>
-                        <span className="text-xs text-white/50">{fleet.operator}</span>
+                        <span className="text-sm text-white/50">{fleet.operator}</span>
                       </div>
                       <div className="flex items-center justify-between text-sm">
                         <div className="flex items-center gap-1 text-white/60">

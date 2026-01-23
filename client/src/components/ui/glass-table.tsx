@@ -84,7 +84,7 @@ export function GlassTableCell({
     <Component className={cn(
       "px-4 py-3 text-left",
       isHeader 
-        ? "text-xs uppercase tracking-widest text-white/50 font-semibold"
+        ? "text-sm uppercase tracking-widest text-white/50 font-semibold"
         : "text-sm text-white/80",
       className
     )}>
@@ -142,7 +142,7 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
 
   return (
     <span className={cn(
-      "inline-flex items-center gap-1.5 px-2 py-1 text-xs font-bold uppercase tracking-wide rounded-full border",
+      "inline-flex items-center gap-1.5 px-2 py-1 text-sm font-bold uppercase tracking-wide rounded-full border",
       bg, border, text,
       className
     )}>

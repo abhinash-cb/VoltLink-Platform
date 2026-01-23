@@ -64,7 +64,7 @@ export function VehicleCard({ vehicle, critical = false, compact = false, onFind
         </div>
         
         <div className={cn(
-          "absolute top-3 right-3 px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider backdrop-blur-md flex items-center gap-1.5",
+          "absolute top-3 right-3 px-3 py-1.5 rounded-full text-sm font-bold uppercase tracking-wider backdrop-blur-md flex items-center gap-1.5",
           status === "charging" && "bg-cyan-500/30 border border-cyan-400 text-cyan-400",
           status === "active" && "bg-emerald-500/30 border border-emerald-400 text-emerald-400",
           status === "idle" && "bg-white/10 border border-white/30 text-white/70"
@@ -78,7 +78,7 @@ export function VehicleCard({ vehicle, critical = false, compact = false, onFind
       <div className="space-y-3">
         <div>
           <h3 className="text-sm font-bold uppercase tracking-wider text-white">{vehicle.type}</h3>
-          <p className="text-xs uppercase tracking-wide text-white/50">{vehicle.registrationNumber}</p>
+          <p className="text-sm uppercase tracking-wide text-white/50">{vehicle.registrationNumber}</p>
         </div>
 
         <div className="flex items-center gap-4 p-4 bg-black/30 rounded-lg border border-white/5">
@@ -90,7 +90,7 @@ export function VehicleCard({ vehicle, critical = false, compact = false, onFind
             >
               {batteryLevel}%
             </span>
-            <span className="text-xs uppercase tracking-wider text-white/50 font-semibold">
+            <span className="text-sm uppercase tracking-wider text-white/50 font-semibold">
               {estimatedRange} km range
             </span>
           </div>
@@ -103,7 +103,7 @@ export function VehicleCard({ vehicle, critical = false, compact = false, onFind
             className="flex items-center gap-2 px-3 py-2 bg-[#ff4444]/10 border border-[#ff4444]/30 rounded-md"
           >
             <AlertTriangle className="w-4 h-4 text-[#ff4444] animate-pulse" />
-            <span className="text-xs font-bold uppercase tracking-wide text-[#ff4444]">
+            <span className="text-sm font-bold uppercase tracking-wide text-[#ff4444]">
               Low Battery - Charge Soon
             </span>
           </motion.div>
@@ -112,7 +112,7 @@ export function VehicleCard({ vehicle, critical = false, compact = false, onFind
         <div className="flex gap-2 pt-2">
           <button
             onClick={() => onViewOnMap?.(vehicle.id)}
-            className="flex-1 px-4 py-2.5 bg-transparent border-2 border-white/30 rounded text-xs font-semibold uppercase tracking-wider text-white transition-all hover:bg-white/10 hover:border-white/50"
+            className="flex-1 px-4 py-2.5 bg-transparent border-2 border-white/30 rounded text-sm font-semibold uppercase tracking-wider text-white transition-all hover:bg-white/10 hover:border-white/50"
             data-testid={`button-view-map-${vehicle.id}`}
           >
             <MapPin className="w-3.5 h-3.5 inline mr-1.5" />
@@ -120,7 +120,7 @@ export function VehicleCard({ vehicle, critical = false, compact = false, onFind
           </button>
           <button
             onClick={() => onFindCharger?.(vehicle.id)}
-            className="flex-1 px-4 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-500 rounded text-xs font-semibold uppercase tracking-wider text-white transition-all hover:shadow-[0_0_20px_rgba(0,212,255,0.5)] hover:-translate-y-0.5"
+            className="flex-1 px-4 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-500 rounded text-sm font-semibold uppercase tracking-wider text-white transition-all hover:shadow-[0_0_20px_rgba(0,212,255,0.5)] hover:-translate-y-0.5"
             data-testid={`button-find-charger-${vehicle.id}`}
           >
             <Zap className="w-3.5 h-3.5 inline mr-1.5" />

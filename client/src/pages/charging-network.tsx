@@ -95,14 +95,14 @@ export default function ChargingNetwork() {
               <GlassCard className="p-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="text-xs uppercase tracking-widest text-white/50 mb-3 block">
+                    <label className="text-sm uppercase tracking-widest text-white/50 mb-3 block">
                       Charge Point Operator
                     </label>
                     <div className="flex flex-wrap gap-2">
                       <button
                         onClick={() => setSelectedCpo("All")}
                         className={cn(
-                          "px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wide border transition-all",
+                          "px-4 py-2 rounded-lg text-sm font-semibold uppercase tracking-wide border transition-all",
                           selectedCpo === "All"
                             ? "bg-cyan-500/20 border-cyan-500/50 text-cyan-400"
                             : "bg-transparent border-white/20 text-white/60 hover:border-white/40"
@@ -116,7 +116,7 @@ export default function ChargingNetwork() {
                           key={cpo}
                           onClick={() => setSelectedCpo(cpo)}
                           className={cn(
-                            "px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wide border transition-all",
+                            "px-4 py-2 rounded-lg text-sm font-semibold uppercase tracking-wide border transition-all",
                             selectedCpo === cpo
                               ? "bg-cyan-500/20 border-cyan-500/50 text-cyan-400"
                               : "bg-transparent border-white/20 text-white/60 hover:border-white/40"
@@ -130,7 +130,7 @@ export default function ChargingNetwork() {
                   </div>
 
                   <div>
-                    <label className="text-xs uppercase tracking-widest text-white/50 mb-3 block">
+                    <label className="text-sm uppercase tracking-widest text-white/50 mb-3 block">
                       City
                     </label>
                     <div className="flex flex-wrap gap-2">
@@ -139,7 +139,7 @@ export default function ChargingNetwork() {
                           key={city}
                           onClick={() => setSelectedCity(city)}
                           className={cn(
-                            "px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wide border transition-all",
+                            "px-4 py-2 rounded-lg text-sm font-semibold uppercase tracking-wide border transition-all",
                             selectedCity === city
                               ? "bg-cyan-500/20 border-cyan-500/50 text-cyan-400"
                               : "bg-transparent border-white/20 text-white/60 hover:border-white/40"
@@ -155,11 +155,11 @@ export default function ChargingNetwork() {
 
                 {(selectedCpo !== "All" || selectedCity !== "All") && (
                   <div className="mt-4 pt-4 border-t border-white/10 flex items-center gap-2">
-                    <span className="text-xs text-white/50">Active filters:</span>
+                    <span className="text-sm text-white/50">Active filters:</span>
                     {selectedCpo !== "All" && (
                       <button
                         onClick={() => setSelectedCpo("All")}
-                        className="flex items-center gap-1 px-2 py-1 rounded bg-white/10 text-xs text-white/70"
+                        className="flex items-center gap-1 px-2 py-1 rounded bg-white/10 text-sm text-white/70"
                       >
                         {selectedCpo}
                         <X className="w-3 h-3" />
@@ -168,7 +168,7 @@ export default function ChargingNetwork() {
                     {selectedCity !== "All" && (
                       <button
                         onClick={() => setSelectedCity("All")}
-                        className="flex items-center gap-1 px-2 py-1 rounded bg-white/10 text-xs text-white/70"
+                        className="flex items-center gap-1 px-2 py-1 rounded bg-white/10 text-sm text-white/70"
                       >
                         {selectedCity}
                         <X className="w-3 h-3" />
@@ -185,7 +185,7 @@ export default function ChargingNetwork() {
           <span className="text-sm text-white/50">
             {filteredStations.length} stations found
           </span>
-          <div className="flex items-center gap-4 text-xs text-white/40">
+          <div className="flex items-center gap-4 text-sm text-white/40">
             <span className="flex items-center gap-1">
               <span className="w-2 h-2 rounded-full bg-blue-400" />
               Tata Power

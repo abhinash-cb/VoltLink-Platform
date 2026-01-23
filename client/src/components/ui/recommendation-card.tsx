@@ -77,7 +77,7 @@ export function RecommendationCard({
 
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-4">
             <div>
-              <div className="flex items-center gap-1.5 text-white/50 text-xs mb-1">
+              <div className="flex items-center gap-1.5 text-white/50 text-sm mb-1">
                 <MapPin className="w-3.5 h-3.5" />
                 Distance
               </div>
@@ -85,7 +85,7 @@ export function RecommendationCard({
             </div>
 
             <div>
-              <div className="flex items-center gap-1.5 text-white/50 text-xs mb-1">
+              <div className="flex items-center gap-1.5 text-white/50 text-sm mb-1">
                 <Zap className="w-3.5 h-3.5" />
                 Price
               </div>
@@ -93,7 +93,7 @@ export function RecommendationCard({
             </div>
 
             <div>
-              <div className="flex items-center gap-1.5 text-cyan-400 text-xs mb-1">
+              <div className="flex items-center gap-1.5 text-cyan-400 text-sm mb-1">
                 <Battery className="w-3.5 h-3.5" />
                 Energy
               </div>
@@ -101,7 +101,7 @@ export function RecommendationCard({
             </div>
 
             <div>
-              <div className="flex items-center gap-1.5 text-white/50 text-xs mb-1">
+              <div className="flex items-center gap-1.5 text-white/50 text-sm mb-1">
                 <Clock className="w-3.5 h-3.5" />
                 Wait Time
               </div>
@@ -109,7 +109,7 @@ export function RecommendationCard({
             </div>
 
             <div>
-              <div className="flex items-center gap-1.5 text-emerald-400 text-xs mb-1">
+              <div className="flex items-center gap-1.5 text-emerald-400 text-sm mb-1">
                 <TrendingDown className="w-3.5 h-3.5" />
                 Savings
               </div>
@@ -129,7 +129,7 @@ export function RecommendationCard({
           <div className="mt-3 flex items-center justify-between">
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
-                <span className="text-xs text-white/40 uppercase tracking-wide">Score</span>
+                <span className="text-sm text-white/40 uppercase tracking-wide">Score</span>
                 <div className="flex gap-0.5">
                   {[...Array(5)].map((_, i) => (
                     <div 
@@ -144,7 +144,7 @@ export function RecommendationCard({
                   ))}
                 </div>
               </div>
-              <span className="text-xs text-white/40">
+              <span className="text-sm text-white/40">
                 Est. Cost: <span className="text-white font-semibold">₹{recommendation.estimatedCost.toFixed(0)}</span>
               </span>
             </div>
@@ -206,7 +206,7 @@ export function ComparisonCard({
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-bold text-white uppercase tracking-wide">{title}</h3>
         {isRecommended && (
-          <span className="px-2 py-1 text-xs font-bold uppercase tracking-wide rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+          <span className="px-2 py-1 text-sm font-bold uppercase tracking-wide rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
             Recommended
           </span>
         )}

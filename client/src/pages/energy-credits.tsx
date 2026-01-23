@@ -148,7 +148,7 @@ export default function EnergyCredits() {
                 <div className={cn("text-3xl font-black", config.color)}>
                   {amount.toLocaleString()}
                 </div>
-                <span className="text-xs text-white/50 uppercase tracking-wide">Credits</span>
+                <span className="text-sm text-white/50 uppercase tracking-wide">Credits</span>
               </motion.div>
             );
           })}
@@ -284,7 +284,7 @@ export default function EnergyCredits() {
                       data-testid={`button-fleet-${fleet.id}`}
                     >
                       <div className="font-semibold text-white">{fleet.name}</div>
-                      <div className="text-xs text-white/50">{fleet.operator}</div>
+                      <div className="text-sm text-white/50">{fleet.operator}</div>
                     </button>
                   ))
                 )}
@@ -324,7 +324,7 @@ export default function EnergyCredits() {
                             </GlassTableCell>
                             <GlassTableCell>
                               <span className={cn(
-                                "inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-bold uppercase tracking-wide border",
+                                "inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-sm font-bold uppercase tracking-wide border",
                                 config.bg, config.border, config.color
                               )}>
                                 <Icon className="w-3 h-3" />
@@ -332,7 +332,7 @@ export default function EnergyCredits() {
                               </span>
                             </GlassTableCell>
                             <GlassTableCell>
-                              <span className="font-mono text-xs text-white/60">
+                              <span className="font-mono text-sm text-white/60">
                                 {credit.sessionId.slice(0, 8)}...
                               </span>
                             </GlassTableCell>

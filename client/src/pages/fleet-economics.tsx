@@ -87,7 +87,7 @@ export default function FleetEconomics() {
                           selectedFleetId === fleet.id ? "text-cyan-400 rotate-90" : "text-white/40"
                         )} />
                       </div>
-                      <div className="flex items-center gap-3 text-xs text-white/50">
+                      <div className="flex items-center gap-3 text-sm text-white/50">
                         <span className="flex items-center gap-1">
                           <Car className="w-3 h-3" />
                           {fleet.totalVehicles}
@@ -137,7 +137,7 @@ export default function FleetEconomics() {
                     <div className="text-3xl font-black text-cyan-400">
                       ₹{(economics.totalSpend / 1000).toFixed(1)}K
                     </div>
-                    <span className="text-xs uppercase tracking-widest text-white/50">
+                    <span className="text-sm uppercase tracking-widest text-white/50">
                       Total This Month
                     </span>
                   </div>
@@ -313,7 +313,7 @@ export default function FleetEconomics() {
                       <div className="text-2xl font-bold text-red-400 mb-1">
                         ₹{economics.peakSpend.toLocaleString()}
                       </div>
-                      <p className="text-xs text-white/50">
+                      <p className="text-sm text-white/50">
                         {Math.round((economics.peakSpend / economics.totalSpend) * 100)}% of total spend during peak hours
                       </p>
                     </div>
@@ -328,7 +328,7 @@ export default function FleetEconomics() {
                       <div className="text-2xl font-bold text-emerald-400 mb-1">
                         ₹{economics.potentialSavings.toLocaleString()}
                       </div>
-                      <p className="text-xs text-white/50">
+                      <p className="text-sm text-white/50">
                         By shifting {Math.round((economics.peakSpend / economics.totalSpend) * 50)}% of peak charging to off-peak
                       </p>
                     </div>

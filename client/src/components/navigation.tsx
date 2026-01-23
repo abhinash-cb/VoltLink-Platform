@@ -57,7 +57,7 @@ export function Navigation() {
                 </div>
                 <div>
                   <span className="text-xl font-black tracking-tight text-white">VOLTLINK</span>
-                  <span className="hidden sm:block text-xs uppercase tracking-widest text-cyan-400">
+                  <span className="hidden sm:block text-sm uppercase tracking-widest text-cyan-400">
                     Grid-Aware Intelligence
                   </span>
                 </div>
@@ -81,7 +81,7 @@ export function Navigation() {
                         data-testid={`link-nav-${item.path.replace('/', '') || 'home'}`}
                       >
                         <item.icon className="w-4 h-4" />
-                        <span className="hidden xl:inline uppercase text-xs tracking-[0.15em]">{item.label}</span>
+                        <span className="hidden xl:inline uppercase text-sm tracking-[0.15em]">{item.label}</span>
                       </div>
                     </Link>
                   );
@@ -101,7 +101,7 @@ export function Navigation() {
                   </div>
                   <div className="hidden sm:block text-left">
                     <div className="text-sm font-medium">{userName}</div>
-                    <div className={cn("text-xs uppercase tracking-wider", roleInfo[role].color)}>
+                    <div className={cn("text-sm uppercase tracking-wider", roleInfo[role].color)}>
                       {roleInfo[role].label}
                     </div>
                   </div>
@@ -123,11 +123,11 @@ export function Navigation() {
                     >
                       <div className="p-4 border-b border-white/10">
                         <div className="text-sm font-medium text-white">{userName}</div>
-                        <div className="text-xs text-white/50">{userEmail}</div>
+                        <div className="text-sm text-white/50">{userEmail}</div>
                       </div>
 
                       <div className="p-2">
-                        <div className="px-2 py-1.5 text-xs uppercase tracking-widest text-white/40">
+                        <div className="px-2 py-1.5 text-sm uppercase tracking-widest text-white/40">
                           Switch Role
                         </div>
                         <button
@@ -143,7 +143,7 @@ export function Navigation() {
                           <Building2 className="w-4 h-4" />
                           <span>CPO</span>
                           {role === "cpo" && (
-                            <span className="ml-auto text-xs bg-cyan-500/30 px-2 py-0.5 rounded-full">Active</span>
+                            <span className="ml-auto text-sm bg-cyan-500/30 px-2 py-0.5 rounded-full">Active</span>
                           )}
                         </button>
                         <button
@@ -159,7 +159,7 @@ export function Navigation() {
                           <Truck className="w-4 h-4" />
                           <span>Fleet Owner</span>
                           {role === "fleet_owner" && (
-                            <span className="ml-auto text-xs bg-emerald-500/30 px-2 py-0.5 rounded-full">Active</span>
+                            <span className="ml-auto text-sm bg-emerald-500/30 px-2 py-0.5 rounded-full">Active</span>
                           )}
                         </button>
                       </div>

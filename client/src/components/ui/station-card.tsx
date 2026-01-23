@@ -56,7 +56,7 @@ export function StationCard({
           </div>
         </div>
         <span className={cn(
-          "px-2 py-1 text-xs font-bold uppercase tracking-wide rounded border",
+          "px-2 py-1 text-sm font-bold uppercase tracking-wide rounded border",
           cpoColors[station.cpo]
         )}>
           {station.cpo.split(" ")[0]}
@@ -74,7 +74,7 @@ export function StationCard({
             <Battery className="w-4 h-4" />
             <span className="text-sm font-bold">{station.availableChargers}</span>
           </div>
-          <span className="text-xs uppercase tracking-wide text-white/40">Available</span>
+          <span className="text-sm uppercase tracking-wide text-white/40">Available</span>
         </div>
 
         <div className="text-center border-x border-white/10">
@@ -82,7 +82,7 @@ export function StationCard({
             <Star className="w-4 h-4" />
             <span className="text-sm font-bold">{station.rating.toFixed(1)}</span>
           </div>
-          <span className="text-xs uppercase tracking-wide text-white/40">Rating</span>
+          <span className="text-sm uppercase tracking-wide text-white/40">Rating</span>
         </div>
 
         <div className="text-center">
@@ -92,7 +92,7 @@ export function StationCard({
                 <MapPin className="w-4 h-4" />
                 <span className="text-sm font-bold">{distance.toFixed(1)}</span>
               </div>
-              <span className="text-xs uppercase tracking-wide text-white/40">km away</span>
+              <span className="text-sm uppercase tracking-wide text-white/40">km away</span>
             </>
           ) : (
             <>
@@ -100,7 +100,7 @@ export function StationCard({
                 <Zap className="w-4 h-4" />
                 <span className="text-sm font-bold">{station.totalChargers}</span>
               </div>
-              <span className="text-xs uppercase tracking-wide text-white/40">Chargers</span>
+              <span className="text-sm uppercase tracking-wide text-white/40">Chargers</span>
             </>
           )}
         </div>
@@ -112,7 +112,7 @@ export function StationCard({
             {station.amenities.slice(0, 3).map((amenity, idx) => (
               <span 
                 key={idx}
-                className="px-2 py-0.5 text-xs bg-white/5 rounded text-white/50"
+                className="px-2 py-0.5 text-sm bg-white/5 rounded text-white/50"
               >
                 {amenity}
               </span>

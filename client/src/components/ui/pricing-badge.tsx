@@ -45,8 +45,8 @@ export function PricingBadge({
   };
 
   const sizeClasses = {
-    sm: "px-2 py-1 text-xs",
-    md: "px-3 py-1.5 text-xs",
+    sm: "px-2 py-1 text-sm",
+    md: "px-3 py-1.5 text-sm",
     lg: "px-4 py-2 text-sm"
   };
 
@@ -109,7 +109,7 @@ export function PriceDisplay({
       className
     )}>
       {currency}{price.toFixed(2)}
-      <span className="text-xs text-white/50 font-normal ml-1">{unit}</span>
+      <span className="text-sm text-white/50 font-normal ml-1">{unit}</span>
     </span>
   );
 }
