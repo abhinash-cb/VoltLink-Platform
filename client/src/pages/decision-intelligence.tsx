@@ -227,7 +227,7 @@ export default function DecisionIntelligence() {
                                       </div>
                                       <div className="flex-1 min-w-0">
                                         <div className="flex items-center justify-between gap-2">
-                                          <span className="text-sm font-medium text-white truncate">
+                                          <span className="text-base font-bold text-white truncate">
                                             {vehicle.registrationNumber}
                                           </span>
                                           <span 
@@ -240,7 +240,7 @@ export default function DecisionIntelligence() {
                                             {Math.round(vehicle.currentSoc)}%
                                           </span>
                                         </div>
-                                        <div className="text-sm text-white/40 truncate mt-0.5">
+                                        <div className="text-sm text-white/60 truncate mt-0.5">
                                           {vehicle.type}
                                         </div>
                                         <div className="flex items-center justify-between mt-1.5">
