@@ -1,7 +1,8 @@
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
-import { MapPin, Clock, TrendingDown, CheckCircle, Zap } from "lucide-react";
+import { MapPin, Clock, TrendingDown, CheckCircle, Zap, Battery, Calendar } from "lucide-react";
 import { PricingBadge, PriceDisplay } from "./pricing-badge";
+import { Button } from "./button";
 import type { Recommendation } from "@shared/schema";
 
 interface RecommendationCardProps {
@@ -9,6 +10,7 @@ interface RecommendationCardProps {
   rank: number;
   isSelected?: boolean;
   onClick?: () => void;
+  onBook?: () => void;
   className?: string;
 }
 
@@ -17,6 +19,7 @@ export function RecommendationCard({
   rank,
   isSelected = false,
   onClick,
+  onBook,
   className 
 }: RecommendationCardProps) {
   const cpoColors: Record<string, string> = {
@@ -24,6 +27,8 @@ export function RecommendationCard({
     "Statiq": "text-purple-400",
     "ChargeZone": "text-amber-400"
   };
+
+  const energyKwh = Math.round(recommendation.estimatedCost / recommendation.currentPrice);
 
   return (
     <motion.div
@@ -70,7 +75,7 @@ export function RecommendationCard({
             />
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-4">
             <div>
               <div className="flex items-center gap-1.5 text-white/50 text-xs mb-1">
                 <MapPin className="w-3.5 h-3.5" />
@@ -85,6 +90,14 @@ export function RecommendationCard({
                 Price
               </div>
               <PriceDisplay price={recommendation.currentPrice} size="sm" />
+            </div>
+
+            <div>
+              <div className="flex items-center gap-1.5 text-cyan-400 text-xs mb-1">
+                <Battery className="w-3.5 h-3.5" />
+                Energy
+              </div>
+              <span className="text-cyan-400 font-bold">{energyKwh} kWh</span>
             </div>
 
             <div>
@@ -114,25 +127,39 @@ export function RecommendationCard({
           </div>
 
           <div className="mt-3 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-white/40 uppercase tracking-wide">Score</span>
-              <div className="flex gap-0.5">
-                {[...Array(5)].map((_, i) => (
-                  <div 
-                    key={i}
-                    className={cn(
-                      "w-2 h-2 rounded-full",
-                      i < Math.round(recommendation.score / 20) 
-                        ? "bg-cyan-400" 
-                        : "bg-white/20"
-                    )}
-                  />
-                ))}
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-white/40 uppercase tracking-wide">Score</span>
+                <div className="flex gap-0.5">
+                  {[...Array(5)].map((_, i) => (
+                    <div 
+                      key={i}
+                      className={cn(
+                        "w-2 h-2 rounded-full",
+                        i < Math.round(recommendation.score / 20) 
+                          ? "bg-cyan-400" 
+                          : "bg-white/20"
+                      )}
+                    />
+                  ))}
+                </div>
               </div>
+              <span className="text-xs text-white/40">
+                Est. Cost: <span className="text-white font-semibold">₹{recommendation.estimatedCost.toFixed(0)}</span>
+              </span>
             </div>
-            <span className="text-xs text-white/40">
-              Est. Cost: <span className="text-white font-semibold">₹{recommendation.estimatedCost.toFixed(0)}</span>
-            </span>
+            <Button 
+              size="sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                onBook?.();
+              }}
+              className="bg-cyan-500 hover:bg-cyan-600 text-white font-semibold gap-1.5"
+              data-testid={`button-book-${recommendation.id}`}
+            >
+              <Calendar className="w-3.5 h-3.5" />
+              Book
+            </Button>
           </div>
         </div>
       </div>
