@@ -217,7 +217,7 @@ function generateDummyData() {
         type,
         efficiencyKmPerKwh: efficiencies[type] + (Math.random() - 0.5),
         batteryCapacityKwh: batteries[type],
-        currentSoc: 20 + Math.random() * 60,
+        currentSoc: i % 5 === 0 ? 5 + Math.random() * 15 : (i % 3 === 0 ? 20 + Math.random() * 30 : 50 + Math.random() * 40),
         totalKmDriven: 5000 + Math.random() * 25000,
         totalChargingSessions: 20 + Math.floor(Math.random() * 80),
         avgCostPerKm: 1.5 + Math.random() * 0.8,
