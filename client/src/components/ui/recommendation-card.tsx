@@ -35,7 +35,6 @@ export function RecommendationCard({
       initial={{ opacity: 0, x: -20 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.3, delay: rank * 0.1 }}
-      whileHover={{ scale: 1.01 }}
       onClick={onClick}
       className={cn(
         "backdrop-blur-xl border rounded-lg p-5 cursor-pointer",

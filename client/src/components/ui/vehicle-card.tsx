@@ -42,7 +42,6 @@ export function VehicleCard({ vehicle, critical = false, compact = false, onFind
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      whileHover={{ scale: 1.02 }}
       className={cn(
         "relative bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl overflow-hidden transition-all duration-300",
         "hover:bg-white/8 hover:border-white/20 hover:shadow-[0_8px_32px_rgba(0,212,255,0.2)]",
