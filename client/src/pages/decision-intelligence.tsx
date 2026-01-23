@@ -400,19 +400,6 @@ export default function DecisionIntelligence() {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-white/10">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs uppercase tracking-widest text-white/50">Current Grid</span>
-                  <PricingBadge windowType={currentGridWindow} size="sm" />
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs uppercase tracking-widest text-white/50">Next Window</span>
-                  <div className="flex items-center gap-2">
-                    <Clock className="w-3.5 h-3.5 text-white/40" />
-                    <span className="text-sm text-white/60">in {hoursUntilNextWindow}h</span>
-                  </div>
-                </div>
-              </div>
             </div>
           </GlassCard>
           </motion.div>
