@@ -52,13 +52,16 @@ export function Navigation() {
           <div className="flex items-center justify-between h-16">
             <Link href={role === "cpo" ? "/network" : "/decisions"}>
               <div className="flex items-center gap-3 cursor-pointer" data-testid="link-logo">
-                <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center">
-                  <Zap className="w-6 h-6 text-white" />
+                <div className="relative w-10 h-10">
+                  <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-cyan-400 via-cyan-500 to-blue-600 opacity-80 blur-sm" />
+                  <div className="relative w-full h-full rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center border border-cyan-400/30">
+                    <Zap className="w-5 h-5 text-white drop-shadow-lg" />
+                  </div>
                 </div>
-                <div>
-                  <span className="text-xl font-black tracking-tight text-white">VOLTLINK</span>
-                  <span className="hidden sm:block text-sm uppercase tracking-widest text-cyan-400">
-                    Grid-Aware Intelligence
+                <div className="flex flex-col">
+                  <span className="text-xl font-black tracking-tight text-white leading-none">VOLTLINK</span>
+                  <span className="hidden sm:block text-[10px] font-medium tracking-[0.2em] text-cyan-400/70 mt-0.5">
+                    GRID-AWARE INTELLIGENCE
                   </span>
                 </div>
               </div>
