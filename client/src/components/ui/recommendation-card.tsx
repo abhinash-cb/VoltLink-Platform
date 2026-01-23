@@ -35,6 +35,7 @@ export function RecommendationCard({
       initial={{ opacity: 0, x: -20 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.3, delay: rank * 0.1 }}
+      whileHover={{ scale: 1.01 }}
       onClick={onClick}
       className={cn(
         "backdrop-blur-xl border rounded-lg p-5 cursor-pointer",
@@ -125,28 +126,27 @@ export function RecommendationCard({
             </p>
           </div>
 
-          <div className="mt-4 flex items-center justify-between">
-            <div className="flex items-center gap-6">
-              <div className="flex flex-col gap-1">
-                <span className="text-xs text-white/50 uppercase tracking-widest">Score</span>
-                <div className="flex gap-1.5">
+          <div className="mt-3 flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-white/40 uppercase tracking-wide">Score</span>
+                <div className="flex gap-0.5">
                   {[...Array(5)].map((_, i) => (
                     <div 
                       key={i}
                       className={cn(
-                        "w-3 h-3 rounded-full",
+                        "w-2 h-2 rounded-full",
                         i < Math.round(recommendation.score / 20) 
-                          ? "bg-cyan-400 shadow-[0_0_8px_rgba(0,212,255,0.6)]" 
+                          ? "bg-cyan-400" 
                           : "bg-white/20"
                       )}
                     />
                   ))}
                 </div>
               </div>
-              <div className="flex flex-col gap-1">
-                <span className="text-xs text-white/50 uppercase tracking-widest">Est. Cost</span>
-                <span className="text-2xl font-black text-emerald-400">₹{recommendation.estimatedCost.toFixed(0)}</span>
-              </div>
+              <span className="text-sm text-white/40">
+                Est. Cost: <span className="text-white font-semibold">₹{recommendation.estimatedCost.toFixed(0)}</span>
+              </span>
             </div>
             <button 
               onClick={(e) => {

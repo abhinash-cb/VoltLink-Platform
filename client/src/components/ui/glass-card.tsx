@@ -36,7 +36,7 @@ export function GlassCard({
       className={cn(
         "backdrop-blur-xl bg-white/[0.03] border border-white/[0.08] rounded-lg p-6",
         "shadow-[0_8px_32px_rgba(0,0,0,0.3)]",
-        hover && "transition-all duration-300 hover:border-white/20 hover:bg-white/[0.06]",
+        hover && "transition-all duration-300 hover:border-white/20 hover:bg-white/[0.06] hover:scale-[1.02]",
         glow !== "none" && glowClasses[glow],
         className
       )}
