@@ -226,11 +226,13 @@ export function FleetMap({ vehicles, stations = [], filter = "all", onFilterChan
       return Math.abs(hash);
     };
     
-    return filteredVehicles.map((v) => {
+    return filteredVehicles.map((v, index) => {
       const hash = hashCode(v.id);
       
-      const latOffset = ((hash % 100) - 50) / 500;
-      const lngOffset = (((hash >> 8) % 100) - 50) / 500;
+      const angle = (index / filteredVehicles.length) * 2 * Math.PI + (hash % 100) / 100;
+      const radius = 0.02 + (hash % 50) / 1000;
+      const latOffset = Math.cos(angle) * radius;
+      const lngOffset = Math.sin(angle) * radius;
       
       return {
         vehicle: v,
@@ -299,8 +301,22 @@ export function FleetMap({ vehicles, stations = [], filter = "all", onFilterChan
     stationMarkersRef.current.forEach(marker => marker.remove());
     stationMarkersRef.current = [];
 
-    stations.forEach((station) => {
-      const marker = L.marker([station.latitude, station.longitude], {
+    stations.forEach((station, index) => {
+      const hashCode = (str: string) => {
+        let hash = 0;
+        for (let i = 0; i < str.length; i++) {
+          hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        }
+        return Math.abs(hash);
+      };
+      const hash = hashCode(station.id.toString());
+      
+      const angle = (index / stations.length) * 2 * Math.PI + (hash % 50) / 50;
+      const radius = 0.015 + (hash % 30) / 1500;
+      const lat = BANGALORE_CENTER[0] + Math.cos(angle) * radius;
+      const lng = BANGALORE_CENTER[1] + Math.sin(angle) * radius;
+      
+      const marker = L.marker([lat, lng], {
         icon: createStationIcon(station.availableChargers, station.totalChargers),
       });
 
