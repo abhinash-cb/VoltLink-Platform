@@ -63,9 +63,10 @@
   --chart-4: 30 90% 55%;
   --chart-5: 0 84% 60%;
 
-  --font-sans: 'Orbitron', system-ui, sans-serif;
-  --font-serif: 'Orbitron', Georgia, serif;
-  --font-mono: 'Orbitron', monospace;
+  --font-sans: 'Lekton', system-ui, sans-serif;
+  --font-heading: 'Anta', system-ui, sans-serif;
+  --font-serif: 'Lekton', Georgia, serif;
+  --font-mono: 'Lekton', monospace;
   --radius: .375rem;
 
   --shadow-2xs: 0 0 10px rgba(0, 212, 255, 0.05);
@@ -177,6 +178,18 @@
 
   html {
     scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+  }
+
+  .font-heading {
+    font-family: var(--font-heading);
+  }
+
+  .text-4xl, .text-5xl, .text-6xl, .text-7xl, .text-8xl, .text-9xl {
+    font-family: var(--font-heading);
   }
 }
 
