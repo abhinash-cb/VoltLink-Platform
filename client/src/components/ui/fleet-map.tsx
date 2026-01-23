@@ -30,7 +30,7 @@ const INDIAN_CITIES: { name: string; lat: number; lng: number }[] = [
 ];
 
 function createVehicleIcon(isLowBattery: boolean, isCharging: boolean) {
-  const markerColor = isCharging ? "#00d4ff" : isLowBattery ? "#ef4444" : "#00d4ff";
+  const markerColor = isLowBattery ? "#ef4444" : isCharging ? "#00d4ff" : "#00d4ff";
   
   return L.divIcon({
     className: "custom-vehicle-marker",
