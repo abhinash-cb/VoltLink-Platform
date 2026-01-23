@@ -23,8 +23,8 @@ import { useRole, type UserRole } from "@/contexts/role-context";
 const allNavItems = [
   // { path: "/", label: "Dashboard", icon: LayoutDashboard, roles: ["cpo"] as UserRole[] },
   { path: "/network", label: "My Network", icon: MapPin, roles: ["cpo"] as UserRole[] },
-  { path: "/economics", label: "My Fleets", icon: Car, roles: ["fleet_owner"] as UserRole[] },
   { path: "/decisions", label: "Fleet Status", icon: Activity, roles: ["fleet_owner"] as UserRole[] },
+  { path: "/economics", label: "My Fleets", icon: Car, roles: ["fleet_owner"] as UserRole[] },
   { path: "/credits", label: "Energy Credits", icon: Coins, roles: ["fleet_owner"] as UserRole[] },
 ];
 
@@ -50,7 +50,7 @@ export function Navigation() {
       >
         <div className="w-full px-4 sm:px-8 lg:px-14">
           <div className="flex items-center justify-between h-16">
-            <Link href={role === "cpo" ? "/" : "/economics"}>
+            <Link href={role === "cpo" ? "/network" : "/decisions"}>
               <div className="flex items-center gap-3 cursor-pointer" data-testid="link-logo">
                 <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center">
                   <Zap className="w-6 h-6 text-white" />

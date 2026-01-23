@@ -17,7 +17,7 @@ function RoleBasedHome() {
   if (role === "cpo") {
     return <Redirect to="/network" />;
   }
-  return <Redirect to="/economics" />;
+  return <Redirect to="/decisions" />;
 }
 
 function ProtectedRoute({ 
