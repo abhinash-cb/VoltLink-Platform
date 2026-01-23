@@ -12,7 +12,6 @@ import {
   X
 } from "lucide-react";
 import { useState } from "react";
-import { GridTimeIndicator } from "@/components/ui/pricing-badge";
 
 const navItems = [
   { path: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -75,8 +74,6 @@ export function Navigation() {
             </div>
 
             <div className="flex items-center gap-4">
-              <GridTimeIndicator className="hidden md:flex" />
-              
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 className="lg:hidden p-2 rounded-lg bg-white/5 border border-white/10 text-white"
