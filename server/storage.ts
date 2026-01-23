@@ -27,6 +27,7 @@ export interface IStorage {
   // Stations
   getStations(): Promise<Station[]>;
   getStation(id: string): Promise<Station | undefined>;
+  updateStationPricing(id: string, basePricePerKwh: number): Promise<Station | undefined>;
   
   // Chargers
   getChargers(stationId?: string): Promise<Charger[]>;
@@ -350,6 +351,14 @@ export class MemStorage implements IStorage {
 
   async getStation(id: string): Promise<Station | undefined> {
     return this.stations.get(id);
+  }
+
+  async updateStationPricing(id: string, basePricePerKwh: number): Promise<Station | undefined> {
+    const station = this.stations.get(id);
+    if (!station) return undefined;
+    const updatedStation = { ...station, basePricePerKwh };
+    this.stations.set(id, updatedStation);
+    return updatedStation;
   }
 
   // Chargers

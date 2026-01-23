@@ -1,6 +1,12 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { z } from "zod";
+
+const pricingUpdateSchema = z.object({
+  peakPrice: z.number().min(0),
+  offPeakPrice: z.number().min(0),
+});
 
 export async function registerRoutes(
   httpServer: Server,
@@ -36,6 +42,25 @@ export async function registerRoutes(
       res.json(station);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch station" });
+    }
+  });
+
+  app.patch("/api/stations/:id/pricing", async (req, res) => {
+    try {
+      const parseResult = pricingUpdateSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ error: "Invalid pricing data", details: parseResult.error.errors });
+      }
+      const { peakPrice, offPeakPrice } = parseResult.data;
+      const station = await storage.getStation(req.params.id);
+      if (!station) {
+        return res.status(404).json({ error: "Station not found" });
+      }
+      const newBasePrice = (peakPrice / 1.3 + offPeakPrice / 0.7) / 2;
+      const updatedStation = await storage.updateStationPricing(req.params.id, newBasePrice);
+      res.json(updatedStation);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update station pricing" });
     }
   });
 

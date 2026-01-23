@@ -1,27 +1,67 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { MapPin, Filter, Search, Zap, X } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { MapPin, Filter, Search, Zap, X, IndianRupee, Sun, Moon, Minus, Plus } from "lucide-react";
 import { StationCard } from "@/components/ui/station-card";
 import { GlassCard, GlassCardHeader, GlassCardTitle } from "@/components/ui/glass-card";
 import { PricingBadge } from "@/components/ui/pricing-badge";
 import { CardSkeleton } from "@/components/chart-container";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { Station, GridWindowType, CPO } from "@shared/schema";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import type { Station, GridWindowType } from "@shared/schema";
 
-const cpoOptions: CPO[] = ["Tata Power EZ Charge", "Statiq", "ChargeZone"];
 const cities = ["All", "Mumbai", "Delhi", "Bangalore", "Pune", "Hyderabad"];
+
+const MY_CPO = "Tata Power EZ Charge" as const;
 
 export default function ChargingNetwork() {
   const [search, setSearch] = useState("");
-  const [selectedCpo, setSelectedCpo] = useState<CPO | "All">("All");
   const [selectedCity, setSelectedCity] = useState("All");
   const [showFilters, setShowFilters] = useState(false);
+  const [pricingStation, setPricingStation] = useState<Station | null>(null);
+  const [peakPrice, setPeakPrice] = useState(0);
+  const [offPeakPrice, setOffPeakPrice] = useState(0);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const { data: stations, isLoading } = useQuery<Station[]>({
     queryKey: ["/api/stations"],
   });
+
+  const updatePricingMutation = useMutation({
+    mutationFn: async (data: { stationId: string; peakPrice: number; offPeakPrice: number }) => {
+      return apiRequest("PATCH", `/api/stations/${data.stationId}/pricing`, {
+        peakPrice: data.peakPrice,
+        offPeakPrice: data.offPeakPrice,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/stations"] });
+      toast({
+        title: "Pricing Updated",
+        description: "Station pricing has been updated successfully.",
+      });
+      setPricingStation(null);
+    },
+  });
+
+  const openPricingDialog = (station: Station) => {
+    setPricingStation(station);
+    setPeakPrice(Math.round(station.basePricePerKwh * 1.3 * 100) / 100);
+    setOffPeakPrice(Math.round(station.basePricePerKwh * 0.7 * 100) / 100);
+  };
+
+  const handleSavePricing = () => {
+    if (!pricingStation) return;
+    updatePricingMutation.mutate({
+      stationId: pricingStation.id,
+      peakPrice,
+      offPeakPrice,
+    });
+  };
 
   const currentHour = new Date().getHours();
   let currentGridWindow: GridWindowType = "off-peak";
@@ -32,7 +72,7 @@ export default function ChargingNetwork() {
   const filteredStations = stations?.filter(station => {
     const matchesSearch = station.name.toLowerCase().includes(search.toLowerCase()) ||
                          station.location.toLowerCase().includes(search.toLowerCase());
-    const matchesCpo = selectedCpo === "All" || station.cpo === selectedCpo;
+    const matchesCpo = station.cpo === MY_CPO;
     const matchesCity = selectedCity === "All" || station.city === selectedCity;
     return matchesSearch && matchesCpo && matchesCity;
   }) || [];
@@ -48,10 +88,10 @@ export default function ChargingNetwork() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
             <div>
               <h1 className="text-3xl md:text-4xl font-black uppercase tracking-tight text-white mb-2">
-                Charging Network
+                My Charging Network
               </h1>
               <p className="text-white/60">
-                Multi-CPO stations across India with real-time pricing
+                Manage your stations and set pricing for peak and off-peak hours
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -70,19 +110,15 @@ export default function ChargingNetwork() {
                 data-testid="input-search-stations"
               />
             </div>
-            <button
+            <Button
+              variant={showFilters ? "secondary" : "outline"}
               onClick={() => setShowFilters(!showFilters)}
-              className={cn(
-                "flex items-center gap-2 px-6 py-3 rounded-lg border-2 text-sm font-semibold uppercase tracking-widest transition-all",
-                showFilters 
-                  ? "bg-white/10 border-white/30 text-white"
-                  : "bg-transparent border-white/20 text-white/70 hover:border-white/30 hover:text-white"
-              )}
+              className="font-semibold uppercase tracking-widest"
               data-testid="button-toggle-filters"
             >
               <Filter className="w-4 h-4" />
               Filters
-            </button>
+            </Button>
           </div>
 
           {showFilters && (
@@ -93,86 +129,44 @@ export default function ChargingNetwork() {
               className="mt-4"
             >
               <GlassCard className="p-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <label className="text-sm uppercase tracking-widest text-white/50 mb-3 block">
-                      Charge Point Operator
-                    </label>
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        onClick={() => setSelectedCpo("All")}
-                        className={cn(
-                          "px-4 py-2 rounded-lg text-sm font-semibold uppercase tracking-wide border transition-all",
-                          selectedCpo === "All"
-                            ? "bg-cyan-500/20 border-cyan-500/50 text-cyan-400"
-                            : "bg-transparent border-white/20 text-white/60 hover:border-white/40"
-                        )}
-                        data-testid="button-cpo-all"
-                      >
-                        All CPOs
-                      </button>
-                      {cpoOptions.map((cpo) => (
-                        <button
-                          key={cpo}
-                          onClick={() => setSelectedCpo(cpo)}
-                          className={cn(
-                            "px-4 py-2 rounded-lg text-sm font-semibold uppercase tracking-wide border transition-all",
-                            selectedCpo === cpo
-                              ? "bg-cyan-500/20 border-cyan-500/50 text-cyan-400"
-                              : "bg-transparent border-white/20 text-white/60 hover:border-white/40"
-                          )}
-                          data-testid={`button-cpo-${cpo.split(" ")[0].toLowerCase()}`}
-                        >
-                          {cpo}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
+                <div>
                   <div>
                     <label className="text-sm uppercase tracking-widest text-white/50 mb-3 block">
                       City
                     </label>
                     <div className="flex flex-wrap gap-2">
                       {cities.map((city) => (
-                        <button
+                        <Button
                           key={city}
+                          variant={selectedCity === city ? "default" : "outline"}
+                          size="sm"
                           onClick={() => setSelectedCity(city)}
                           className={cn(
-                            "px-4 py-2 rounded-lg text-sm font-semibold uppercase tracking-wide border transition-all",
-                            selectedCity === city
-                              ? "bg-cyan-500/20 border-cyan-500/50 text-cyan-400"
-                              : "bg-transparent border-white/20 text-white/60 hover:border-white/40"
+                            "font-semibold uppercase tracking-wide",
+                            selectedCity === city && "bg-cyan-500/20 border-cyan-500/50 text-cyan-400"
                           )}
                           data-testid={`button-city-${city.toLowerCase()}`}
                         >
                           {city}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   </div>
                 </div>
 
-                {(selectedCpo !== "All" || selectedCity !== "All") && (
+                {selectedCity !== "All" && (
                   <div className="mt-4 pt-4 border-t border-white/10 flex items-center gap-2">
                     <span className="text-sm text-white/50">Active filters:</span>
-                    {selectedCpo !== "All" && (
-                      <button
-                        onClick={() => setSelectedCpo("All")}
-                        className="flex items-center gap-1 px-2 py-1 rounded bg-white/10 text-sm text-white/70"
-                      >
-                        {selectedCpo}
-                        <X className="w-3 h-3" />
-                      </button>
-                    )}
                     {selectedCity !== "All" && (
-                      <button
+                      <Button
+                        variant="secondary"
+                        size="sm"
                         onClick={() => setSelectedCity("All")}
-                        className="flex items-center gap-1 px-2 py-1 rounded bg-white/10 text-sm text-white/70"
+                        data-testid="button-clear-city-filter"
                       >
                         {selectedCity}
                         <X className="w-3 h-3" />
-                      </button>
+                      </Button>
                     )}
                   </div>
                 )}
@@ -234,11 +228,130 @@ export default function ChargingNetwork() {
                 station={station}
                 gridWindow={currentGridWindow}
                 distance={Math.random() * 15 + 1}
+                onSetPricing={() => openPricingDialog(station)}
               />
             ))}
           </motion.div>
         )}
       </div>
+
+      <AnimatePresence>
+        {pricingStation && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+            onClick={() => setPricingStation(null)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="bg-gradient-to-br from-gray-900 to-gray-950 border border-white/10 rounded-2xl p-6 max-w-md w-full shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-xl font-black uppercase tracking-wider text-white">Set Pricing</h2>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => setPricingStation(null)}
+                  data-testid="button-close-pricing-dialog"
+                >
+                  <X className="w-5 h-5" />
+                </Button>
+              </div>
+
+              <div className="mb-6">
+                <h3 className="text-white font-semibold mb-1">{pricingStation.name}</h3>
+                <p className="text-white/50 text-sm">{pricingStation.location}, {pricingStation.city}</p>
+              </div>
+
+              <div className="space-y-6">
+                <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+                  <div className="flex items-center gap-2 mb-4">
+                    <Sun className="w-5 h-5 text-orange-400" />
+                    <span className="text-sm uppercase tracking-widest text-white/60">Peak Hours (9 AM - 10 PM)</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => setPeakPrice(Math.max(0, peakPrice - 0.5))}
+                      data-testid="button-peak-decrease"
+                    >
+                      <Minus className="w-5 h-5" />
+                    </Button>
+                    <div className="flex items-center gap-1">
+                      <IndianRupee className="w-6 h-6 text-orange-400" />
+                      <span className="text-3xl font-bold text-white">{peakPrice.toFixed(2)}</span>
+                      <span className="text-white/40 text-sm">/kWh</span>
+                    </div>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => setPeakPrice(peakPrice + 0.5)}
+                      data-testid="button-peak-increase"
+                    >
+                      <Plus className="w-5 h-5" />
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+                  <div className="flex items-center gap-2 mb-4">
+                    <Moon className="w-5 h-5 text-cyan-400" />
+                    <span className="text-sm uppercase tracking-widest text-white/60">Off-Peak Hours (10 PM - 9 AM)</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => setOffPeakPrice(Math.max(0, offPeakPrice - 0.5))}
+                      data-testid="button-offpeak-decrease"
+                    >
+                      <Minus className="w-5 h-5" />
+                    </Button>
+                    <div className="flex items-center gap-1">
+                      <IndianRupee className="w-6 h-6 text-cyan-400" />
+                      <span className="text-3xl font-bold text-white">{offPeakPrice.toFixed(2)}</span>
+                      <span className="text-white/40 text-sm">/kWh</span>
+                    </div>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => setOffPeakPrice(offPeakPrice + 0.5)}
+                      data-testid="button-offpeak-increase"
+                    >
+                      <Plus className="w-5 h-5" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-6 flex gap-3">
+                <Button
+                  variant="outline"
+                  onClick={() => setPricingStation(null)}
+                  className="flex-1 font-semibold uppercase tracking-wide"
+                  data-testid="button-cancel-pricing"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleSavePricing}
+                  disabled={updatePricingMutation.isPending}
+                  className="flex-1 bg-gradient-to-r from-cyan-500 to-blue-500 border-cyan-500/50 text-white font-bold uppercase tracking-wide"
+                  data-testid="button-save-pricing"
+                >
+                  {updatePricingMutation.isPending ? "Saving..." : "Save Pricing"}
+                </Button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

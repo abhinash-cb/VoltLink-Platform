@@ -1,7 +1,8 @@
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
-import { MapPin, Zap, Star, Battery, Clock } from "lucide-react";
+import { MapPin, Zap, Star, Battery, Clock, IndianRupee } from "lucide-react";
 import { PricingBadge, PriceDisplay } from "./pricing-badge";
+import { Button } from "./button";
 import type { Station, GridWindowType } from "@shared/schema";
 
 interface StationCardProps {
@@ -9,6 +10,7 @@ interface StationCardProps {
   gridWindow?: GridWindowType;
   distance?: number;
   onClick?: () => void;
+  onSetPricing?: () => void;
   className?: string;
 }
 
@@ -17,6 +19,7 @@ export function StationCard({
   gridWindow = "off-peak",
   distance,
   onClick,
+  onSetPricing,
   className 
 }: StationCardProps) {
   const cpoColors: Record<string, string> = {
@@ -118,6 +121,22 @@ export function StationCard({
               </span>
             ))}
           </div>
+        </div>
+      )}
+
+      {onSetPricing && (
+        <div className="mt-4 pt-3 border-t border-white/10">
+          <Button
+            onClick={(e) => {
+              e.stopPropagation();
+              onSetPricing();
+            }}
+            className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 border-cyan-500/50 text-white font-bold uppercase tracking-wider"
+            data-testid={`button-set-pricing-${station.id}`}
+          >
+            <IndianRupee className="w-4 h-4" />
+            Set Pricing
+          </Button>
         </div>
       )}
     </motion.div>
