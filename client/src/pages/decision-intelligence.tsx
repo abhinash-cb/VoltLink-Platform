@@ -13,7 +13,6 @@ import { RecommendationCard, ComparisonCard } from "@/components/ui/recommendati
 import { GlassCard, GlassCardHeader, GlassCardTitle } from "@/components/ui/glass-card";
 import { PricingBadge } from "@/components/ui/pricing-badge";
 import { CardSkeleton } from "@/components/chart-container";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { CriticalAlertsSection } from "@/components/ui/vehicle-card";
 import { FleetMap } from "@/components/ui/fleet-map";
@@ -364,32 +363,74 @@ export default function DecisionIntelligence() {
                   <label className="text-xs uppercase tracking-widest text-white/50 mb-3 block">
                     {selectedVehicleId ? "Change Vehicle" : "Select Vehicle"}
                   </label>
-                  <Select value={selectedVehicleId} onValueChange={setSelectedVehicleId}>
-                    <SelectTrigger 
-                      className={cn(
-                        "bg-white/5 border-white/10 text-white transition-all",
-                        !selectedVehicleId && "border-cyan-400/50 animate-pulse"
-                      )}
-                      data-testid="select-vehicle"
-                    >
-                      <SelectValue placeholder="Tap a vehicle on map or select here" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-[#1a1a1a] border-white/10">
-                      {vehicles?.map((vehicle) => (
-                        <SelectItem 
-                          key={vehicle.id} 
-                          value={vehicle.id}
-                          className="text-white hover:bg-white/10"
+                  <div className="space-y-2 max-h-[180px] overflow-y-auto pr-1 custom-scrollbar">
+                    {vehicles?.slice(0, 6).map((vehicle) => {
+                      const isSelected = selectedVehicleId === vehicle.id;
+                      const vehicleImg = vehicleImages[vehicle.type] || tataNexonImg;
+                      const batteryColor = vehicle.currentSoc <= 20 ? "bg-red-400" : vehicle.currentSoc <= 50 ? "bg-orange-400" : "bg-emerald-400";
+                      
+                      return (
+                        <motion.button
+                          key={vehicle.id}
+                          onClick={() => setSelectedVehicleId(vehicle.id)}
+                          className={cn(
+                            "w-full p-3 rounded-xl border transition-all duration-200 text-left flex items-center gap-3",
+                            isSelected 
+                              ? "bg-cyan-400/10 border-cyan-400/50 shadow-[0_0_15px_rgba(0,212,255,0.1)]" 
+                              : "bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20"
+                          )}
+                          whileTap={{ scale: 0.98 }}
+                          data-testid={`vehicle-card-${vehicle.id}`}
                         >
-                          <div className="flex items-center gap-2">
-                            <Car className="w-4 h-4" />
-                            <span>{vehicle.registrationNumber}</span>
-                            <span className="text-white/50 text-xs">({Math.round(vehicle.currentSoc)}%)</span>
+                          <div className={cn(
+                            "w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all",
+                            isSelected ? "border-cyan-400 bg-cyan-400" : "border-white/30"
+                          )}>
+                            {isSelected && (
+                              <motion.div
+                                initial={{ scale: 0 }}
+                                animate={{ scale: 1 }}
+                                className="w-2 h-2 rounded-full bg-white"
+                              />
+                            )}
                           </div>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                          
+                          <div className="w-10 h-10 rounded-lg overflow-hidden border border-white/10 flex-shrink-0">
+                            <img 
+                              src={vehicleImg} 
+                              alt={vehicle.type}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                          
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className={cn(
+                                "text-sm font-medium truncate",
+                                isSelected ? "text-cyan-400" : "text-white"
+                              )}>
+                                {vehicle.registrationNumber}
+                              </span>
+                              <span className={cn(
+                                "text-xs font-bold flex-shrink-0",
+                                vehicle.currentSoc <= 20 ? "text-red-400" : vehicle.currentSoc <= 50 ? "text-orange-400" : "text-emerald-400"
+                              )}>
+                                {Math.round(vehicle.currentSoc)}%
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-2 mt-1">
+                              <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                                <div 
+                                  className={cn("h-full rounded-full", batteryColor)}
+                                  style={{ width: `${vehicle.currentSoc}%` }}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        </motion.button>
+                      );
+                    })}
+                  </div>
                 </div>
 
               <div>
