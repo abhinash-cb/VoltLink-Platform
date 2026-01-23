@@ -12,7 +12,6 @@ import { RecommendationCard, ComparisonCard } from "@/components/ui/recommendati
 import { GlassCard, GlassCardHeader, GlassCardTitle } from "@/components/ui/glass-card";
 import { CardSkeleton } from "@/components/chart-container";
 import { Slider } from "@/components/ui/slider";
-import { CriticalAlertsSection } from "@/components/ui/vehicle-card";
 import { FleetMap } from "@/components/ui/fleet-map";
 import { cn } from "@/lib/utils";
 import type { Recommendation, Vehicle, Fleet, GridWindowType, Station } from "@shared/schema";
@@ -110,13 +109,6 @@ export default function DecisionIntelligence() {
             </button>
           </div>
         </motion.div>
-
-        {!vehiclesLoading && vehicles && lowBatteryVehicles.length > 0 && (
-          <CriticalAlertsSection 
-            vehicles={vehicles} 
-            onFindCharger={handleFindCharger}
-          />
-        )}
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}
