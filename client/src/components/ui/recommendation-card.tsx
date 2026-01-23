@@ -148,18 +148,17 @@ export function RecommendationCard({
                 Est. Cost: <span className="text-white font-semibold">₹{recommendation.estimatedCost.toFixed(0)}</span>
               </span>
             </div>
-            <Button 
-              size="sm"
+            <button 
               onClick={(e) => {
                 e.stopPropagation();
                 onBook?.();
               }}
-              className="bg-cyan-500 hover:bg-cyan-600 text-white font-semibold gap-1.5"
+              className="px-5 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-lg text-sm font-bold uppercase tracking-wider text-white transition-all duration-300 hover:shadow-[0_0_25px_rgba(0,212,255,0.5)] hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-2"
               data-testid={`button-book-${recommendation.id}`}
             >
-              <Calendar className="w-3.5 h-3.5" />
-              Book
-            </Button>
+              <Calendar className="w-4 h-4" />
+              Book Now
+            </button>
           </div>
         </div>
       </div>
