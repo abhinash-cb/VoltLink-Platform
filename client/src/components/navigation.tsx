@@ -21,7 +21,7 @@ import { useState } from "react";
 import { useRole, type UserRole } from "@/contexts/role-context";
 
 const allNavItems = [
-  { path: "/", label: "Dashboard", icon: LayoutDashboard, roles: ["cpo"] as UserRole[] },
+  // { path: "/", label: "Dashboard", icon: LayoutDashboard, roles: ["cpo"] as UserRole[] },
   { path: "/network", label: "Charging Network", icon: MapPin, roles: ["cpo"] as UserRole[] },
   { path: "/economics", label: "My Fleets", icon: Car, roles: ["fleet_owner"] as UserRole[] },
   { path: "/decisions", label: "Fleet Status", icon: Activity, roles: ["fleet_owner"] as UserRole[] },
