@@ -100,7 +100,7 @@ export function Navigation() {
                   data-testid="button-profile-menu"
                 >
                   <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center border border-white/5">
-                    <Zap className="w-5 h-5 text-cyan-400/70" />
+                    <User className="w-5 h-5 text-cyan-400/70" />
                   </div>
                   <div className="hidden sm:block text-left">
                     <div className="text-sm font-medium">{userName}</div>
