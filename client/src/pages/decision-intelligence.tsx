@@ -94,10 +94,10 @@ export default function DecisionIntelligence() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h1 className="text-3xl md:text-4xl font-black uppercase tracking-tight text-white mb-2">
-                Decision Intelligence
+                Fleet Status
               </h1>
               <p className="text-white/60">
-                AI-powered charging recommendations with explainable rationale
+                Real-time vehicle status, locations, and smart charging recommendations
               </p>
             </div>
             <button

@@ -47,10 +47,10 @@ export default function FleetEconomics() {
           className="mb-8"
         >
           <h1 className="text-3xl md:text-4xl font-black uppercase tracking-tight text-white mb-2">
-            Fleet Economics
+            My Fleets
           </h1>
           <p className="text-white/60">
-            Comprehensive charging cost analysis for your fleet operations
+            Manage and monitor all your fleet vehicles and charging costs
           </p>
         </motion.div>
 
