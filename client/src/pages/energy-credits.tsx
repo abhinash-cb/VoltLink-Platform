@@ -324,7 +324,7 @@ export default function EnergyCredits() {
                             </GlassTableCell>
                             <GlassTableCell>
                               <span className={cn(
-                                "inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide border",
+                                "inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-bold uppercase tracking-wide border",
                                 config.bg, config.border, config.color
                               )}>
                                 <Icon className="w-3 h-3" />

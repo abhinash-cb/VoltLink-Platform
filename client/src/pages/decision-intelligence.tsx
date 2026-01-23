@@ -168,7 +168,7 @@ export default function DecisionIntelligence() {
                       <h4 className="text-sm font-semibold text-white">
                         Fleet Vehicles
                       </h4>
-                      <span className="text-[10px] text-white/50 uppercase tracking-wider">
+                      <span className="text-xs text-white/50 uppercase tracking-wider">
                         {vehicles?.length || 0} total
                       </span>
                     </div>
@@ -231,7 +231,7 @@ export default function DecisionIntelligence() {
                                             {vehicle.registrationNumber}
                                           </span>
                                           <span 
-                                            className="text-[10px] font-bold px-1.5 py-0.5 rounded"
+                                            className="text-xs font-bold px-1.5 py-0.5 rounded"
                                             style={{ 
                                               backgroundColor: `${batteryColor}20`,
                                               color: batteryColor 
@@ -240,7 +240,7 @@ export default function DecisionIntelligence() {
                                             {Math.round(vehicle.currentSoc)}%
                                           </span>
                                         </div>
-                                        <div className="text-[10px] text-white/40 truncate mt-0.5">
+                                        <div className="text-xs text-white/40 truncate mt-0.5">
                                           {vehicle.type}
                                         </div>
                                         <div className="flex items-center justify-between mt-1.5">
@@ -253,7 +253,7 @@ export default function DecisionIntelligence() {
                                               }}
                                             />
                                           </div>
-                                          <span className="text-[10px] text-white/40 ml-2">
+                                          <span className="text-xs text-white/40 ml-2">
                                             {estimatedRange} km
                                           </span>
                                         </div>
@@ -265,7 +265,7 @@ export default function DecisionIntelligence() {
                     )}
                   </div>
                   
-                  <div className="p-3 border-t border-white/10 flex items-center justify-center gap-4 text-[10px] text-white/50">
+                  <div className="p-3 border-t border-white/10 flex items-center justify-center gap-4 text-xs text-white/50">
                     <span className="flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-emerald-500" />
                       {vehicles?.filter(v => v.currentSoc > 50).length || 0} Good

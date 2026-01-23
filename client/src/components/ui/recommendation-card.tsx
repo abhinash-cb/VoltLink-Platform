@@ -206,7 +206,7 @@ export function ComparisonCard({
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-bold text-white uppercase tracking-wide">{title}</h3>
         {isRecommended && (
-          <span className="px-2 py-1 text-[10px] font-bold uppercase tracking-wide rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+          <span className="px-2 py-1 text-xs font-bold uppercase tracking-wide rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
             Recommended
           </span>
         )}

@@ -428,7 +428,7 @@ export function FleetMap({ vehicles, stations = [], filter = "all", onFilterChan
               key={f}
               onClick={() => handleFilterChange(f)}
               className={cn(
-                "px-4 py-2 text-[10px] font-semibold uppercase tracking-wider rounded-md transition-all",
+                "px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-md transition-all",
                 activeFilter === f
                   ? "bg-cyan-500 text-white shadow-[0_0_15px_rgba(0,212,255,0.4)]"
                   : "bg-transparent text-white/60 hover:text-white hover:bg-white/10"

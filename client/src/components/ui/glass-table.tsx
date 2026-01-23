@@ -142,7 +142,7 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
 
   return (
     <span className={cn(
-      "inline-flex items-center gap-1.5 px-2 py-1 text-[10px] font-bold uppercase tracking-wide rounded-full border",
+      "inline-flex items-center gap-1.5 px-2 py-1 text-xs font-bold uppercase tracking-wide rounded-full border",
       bg, border, text,
       className
     )}>
