@@ -125,27 +125,31 @@ export function RecommendationCard({
             </p>
           </div>
 
-          <div className="mt-3 flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-white/40 uppercase tracking-wide">Score</span>
-                <div className="flex gap-0.5">
-                  {[...Array(5)].map((_, i) => (
-                    <div 
-                      key={i}
-                      className={cn(
-                        "w-2 h-2 rounded-full",
-                        i < Math.round(recommendation.score / 20) 
-                          ? "bg-cyan-400" 
-                          : "bg-white/20"
-                      )}
-                    />
-                  ))}
+          <div className="mt-4 flex items-center justify-between">
+            <div className="flex items-center gap-6">
+              <div className="flex flex-col gap-1">
+                <span className="text-xs text-white/50 uppercase tracking-widest">Score</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-2xl font-black text-cyan-400">{recommendation.score}</span>
+                  <div className="flex gap-1">
+                    {[...Array(5)].map((_, i) => (
+                      <div 
+                        key={i}
+                        className={cn(
+                          "w-2.5 h-2.5 rounded-full",
+                          i < Math.round(recommendation.score / 20) 
+                            ? "bg-cyan-400 shadow-[0_0_8px_rgba(0,212,255,0.6)]" 
+                            : "bg-white/20"
+                        )}
+                      />
+                    ))}
+                  </div>
                 </div>
               </div>
-              <span className="text-sm text-white/40">
-                Est. Cost: <span className="text-white font-semibold">₹{recommendation.estimatedCost.toFixed(0)}</span>
-              </span>
+              <div className="flex flex-col gap-1">
+                <span className="text-xs text-white/50 uppercase tracking-widest">Est. Cost</span>
+                <span className="text-2xl font-black text-emerald-400">₹{recommendation.estimatedCost.toFixed(0)}</span>
+              </div>
             </div>
             <button 
               onClick={(e) => {
