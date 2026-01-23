@@ -226,13 +226,13 @@ export function FleetMap({ vehicles, stations = [], filter = "all", onFilterChan
       return Math.abs(hash);
     };
     
-    return filteredVehicles.map((v, index) => {
-      const hash = hashCode(v.id);
+    return filteredVehicles.map((v) => {
+      const hash1 = hashCode(v.id);
+      const hash2 = hashCode(v.id + "salt");
+      const hash3 = hashCode(v.registrationNumber || v.id);
       
-      const angle = (index / filteredVehicles.length) * 2 * Math.PI + (hash % 100) / 100;
-      const radius = 0.02 + (hash % 50) / 1000;
-      const latOffset = Math.cos(angle) * radius;
-      const lngOffset = Math.sin(angle) * radius;
+      const latOffset = ((hash1 % 1000) - 500) / 10000 + ((hash3 % 200) - 100) / 5000;
+      const lngOffset = ((hash2 % 1000) - 500) / 10000 + ((hash1 >> 4) % 200 - 100) / 5000;
       
       return {
         vehicle: v,
@@ -301,7 +301,7 @@ export function FleetMap({ vehicles, stations = [], filter = "all", onFilterChan
     stationMarkersRef.current.forEach(marker => marker.remove());
     stationMarkersRef.current = [];
 
-    stations.forEach((station, index) => {
+    stations.forEach((station) => {
       const hashCode = (str: string) => {
         let hash = 0;
         for (let i = 0; i < str.length; i++) {
@@ -309,12 +309,14 @@ export function FleetMap({ vehicles, stations = [], filter = "all", onFilterChan
         }
         return Math.abs(hash);
       };
-      const hash = hashCode(station.id.toString());
+      const hash1 = hashCode(station.id.toString());
+      const hash2 = hashCode(station.name || station.id.toString());
+      const hash3 = hashCode(station.id.toString() + "offset");
       
-      const angle = (index / stations.length) * 2 * Math.PI + (hash % 50) / 50;
-      const radius = 0.015 + (hash % 30) / 1500;
-      const lat = BANGALORE_CENTER[0] + Math.cos(angle) * radius;
-      const lng = BANGALORE_CENTER[1] + Math.sin(angle) * radius;
+      const latOffset = ((hash1 % 800) - 400) / 10000 + ((hash3 % 150) - 75) / 5000;
+      const lngOffset = ((hash2 % 800) - 400) / 10000 + ((hash1 >> 3) % 150 - 75) / 5000;
+      const lat = BANGALORE_CENTER[0] + latOffset;
+      const lng = BANGALORE_CENTER[1] + lngOffset;
       
       const marker = L.marker([lat, lng], {
         icon: createStationIcon(station.availableChargers, station.totalChargers),
