@@ -38,7 +38,7 @@ export function Navigation() {
 
   const roleInfo = {
     cpo: { label: "CPO", icon: Building2, color: "text-cyan-400" },
-    fleet_owner: { label: "Fleet Owner", icon: Truck, color: "text-emerald-400" }
+    fleet_owner: { label: "Fleet Owner", icon: Truck, color: "text-cyan-400" }
   };
 
   return (
@@ -96,7 +96,7 @@ export function Navigation() {
               <div className="relative">
                 <button
                   onClick={() => setProfileMenuOpen(!profileMenuOpen)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-all"
+                  className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 text-white hover:bg-white/10 transition-all"
                   data-testid="button-profile-menu"
                 >
                   <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center">
@@ -146,7 +146,7 @@ export function Navigation() {
                           <Building2 className="w-4 h-4" />
                           <span>CPO</span>
                           {role === "cpo" && (
-                            <span className="ml-auto text-sm bg-cyan-500/30 px-2 py-0.5 rounded-full">Active</span>
+                            <span className="ml-auto text-xs bg-cyan-500/30 px-2 py-0.5 rounded-full">Active</span>
                           )}
                         </button>
                         <button
@@ -154,7 +154,7 @@ export function Navigation() {
                           className={cn(
                             "w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-all",
                             role === "fleet_owner" 
-                              ? "bg-emerald-500/20 text-emerald-400" 
+                              ? "bg-cyan-500/20 text-cyan-400" 
                               : "text-white/70 hover:bg-white/5 hover:text-white"
                           )}
                           data-testid="button-switch-fleet"
@@ -162,7 +162,7 @@ export function Navigation() {
                           <Truck className="w-4 h-4" />
                           <span>Fleet Owner</span>
                           {role === "fleet_owner" && (
-                            <span className="ml-auto text-sm bg-emerald-500/30 px-2 py-0.5 rounded-full">Active</span>
+                            <span className="ml-auto text-xs bg-cyan-500/30 px-2 py-0.5 rounded-full">Active</span>
                           )}
                         </button>
                       </div>
