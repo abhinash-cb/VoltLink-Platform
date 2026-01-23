@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { MapPin, Filter, Search, Zap, X, IndianRupee, Sun, Moon, Minus, Plus } from "lucide-react";
 import { StationCard } from "@/components/ui/station-card";
 import { GlassCard, GlassCardHeader, GlassCardTitle } from "@/components/ui/glass-card";
-import { PricingBadge } from "@/components/ui/pricing-badge";
 import { CardSkeleton } from "@/components/chart-container";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -85,18 +84,13 @@ export default function ChargingNetwork() {
           animate={{ opacity: 1, y: 0 }}
           className="mb-8"
         >
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-            <div>
-              <h1 className="text-3xl md:text-4xl font-black uppercase tracking-tight text-white mb-2">
-                My Charging Network
-              </h1>
-              <p className="text-white/60">
-                Manage your stations and set pricing for peak and off-peak hours
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <PricingBadge windowType={currentGridWindow} size="lg" />
-            </div>
+          <div className="mb-6">
+            <h1 className="text-3xl md:text-4xl font-black uppercase tracking-tight text-white mb-2">
+              My Charging Network
+            </h1>
+            <p className="text-white/60">
+              Manage your stations and set pricing for peak and off-peak hours
+            </p>
           </div>
 
           <div className="flex flex-col lg:flex-row gap-4">

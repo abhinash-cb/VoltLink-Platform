@@ -5,7 +5,6 @@ import {
   Brain, 
   Zap, 
   TrendingDown,
-  RefreshCw,
   Car,
 } from "lucide-react";
 import { RecommendationCard, ComparisonCard } from "@/components/ui/recommendation-card";
@@ -90,23 +89,13 @@ export default function DecisionIntelligence() {
           animate={{ opacity: 1, y: 0 }}
           className="mb-8"
         >
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <h1 className="text-3xl md:text-4xl font-black uppercase tracking-tight text-white mb-2">
-                Fleet Status
-              </h1>
-              <p className="text-white/60">
-                Real-time vehicle status, locations, and smart charging recommendations
-              </p>
-            </div>
-            <button
-              onClick={() => refetch()}
-              className="flex items-center gap-2 px-6 py-3 rounded-lg border-2 border-white/20 text-white/70 hover:border-cyan-400/50 hover:text-cyan-400 transition-all text-sm font-semibold uppercase tracking-widest"
-              data-testid="button-refresh-recommendations"
-            >
-              <RefreshCw className="w-4 h-4" />
-              Refresh
-            </button>
+          <div>
+            <h1 className="text-3xl md:text-4xl font-black uppercase tracking-tight text-white mb-2">
+              Fleet Status
+            </h1>
+            <p className="text-white/60">
+              Real-time vehicle status, locations, and smart charging recommendations
+            </p>
           </div>
         </motion.div>
 
