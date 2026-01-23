@@ -23,8 +23,8 @@ import { useRole, type UserRole } from "@/contexts/role-context";
 const allNavItems = [
   { path: "/", label: "Dashboard", icon: LayoutDashboard, roles: ["cpo"] as UserRole[] },
   { path: "/network", label: "Charging Network", icon: MapPin, roles: ["cpo"] as UserRole[] },
-  { path: "/economics", label: "Fleet Economics", icon: TrendingUp, roles: ["fleet_owner"] as UserRole[] },
-  { path: "/decisions", label: "Decision Intelligence", icon: Brain, roles: ["fleet_owner"] as UserRole[] },
+  { path: "/economics", label: "My Fleets", icon: TrendingUp, roles: ["fleet_owner"] as UserRole[] },
+  { path: "/decisions", label: "Fleet Status", icon: Brain, roles: ["fleet_owner"] as UserRole[] },
   { path: "/credits", label: "Energy Credits", icon: Coins, roles: ["fleet_owner"] as UserRole[] },
 ];
 
