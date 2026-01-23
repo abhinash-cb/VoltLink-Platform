@@ -9,8 +9,8 @@ import "leaflet/dist/leaflet.css";
 interface FleetMapProps {
   vehicles: Vehicle[];
   stations?: Station[];
-  filter?: "all" | "low-battery" | "charging";
-  onFilterChange?: (filter: "all" | "low-battery" | "charging") => void;
+  filter?: "all" | "evs" | "stations";
+  onFilterChange?: (filter: "all" | "evs" | "stations") => void;
   onVehicleSelect?: (vehicleId: string) => void;
 }
 
@@ -206,10 +206,10 @@ export function FleetMap({ vehicles, stations = [], filter = "all", onFilterChan
 
   const filteredVehicles = useMemo(() => {
     switch (activeFilter) {
-      case "low-battery":
-        return vehicles.filter(v => v.currentSoc <= 20);
-      case "charging":
-        return vehicles.filter(v => v.totalChargingSessions % 5 === 0);
+      case "stations":
+        return [];
+      case "evs":
+        return vehicles;
       default:
         return vehicles;
     }
@@ -301,6 +301,8 @@ export function FleetMap({ vehicles, stations = [], filter = "all", onFilterChan
     stationMarkersRef.current.forEach(marker => marker.remove());
     stationMarkersRef.current = [];
 
+    if (activeFilter === "evs") return;
+
     stations.forEach((station) => {
       const hashCode = (str: string) => {
         let hash = 0;
@@ -331,7 +333,7 @@ export function FleetMap({ vehicles, stations = [], filter = "all", onFilterChan
       marker.addTo(mapRef.current!);
       stationMarkersRef.current.push(marker);
     });
-  }, [stations]);
+  }, [stations, activeFilter]);
 
   useEffect(() => {
     if (mapRef.current) {
@@ -341,7 +343,7 @@ export function FleetMap({ vehicles, stations = [], filter = "all", onFilterChan
     }
   }, [isFullscreen]);
 
-  const handleFilterChange = (newFilter: "all" | "low-battery" | "charging") => {
+  const handleFilterChange = (newFilter: "all" | "evs" | "stations") => {
     setActiveFilter(newFilter);
     onFilterChange?.(newFilter);
   };
@@ -421,7 +423,7 @@ export function FleetMap({ vehicles, stations = [], filter = "all", onFilterChan
 
       <div className="absolute top-4 left-4 right-4 z-[1000] flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2 p-2 bg-black/60 backdrop-blur-md border border-white/10 rounded-lg">
-          {(["all", "low-battery", "charging"] as const).map((f) => (
+          {(["all", "evs", "stations"] as const).map((f) => (
             <button
               key={f}
               onClick={() => handleFilterChange(f)}
@@ -434,8 +436,8 @@ export function FleetMap({ vehicles, stations = [], filter = "all", onFilterChan
               data-testid={`button-filter-${f}`}
             >
               {f === "all" && "All"}
-              {f === "low-battery" && "Low Battery"}
-              {f === "charging" && "Charging"}
+              {f === "evs" && "EVs"}
+              {f === "stations" && "Charging Stations"}
             </button>
           ))}
         </div>
@@ -455,7 +457,12 @@ export function FleetMap({ vehicles, stations = [], filter = "all", onFilterChan
         <div className="flex items-center gap-3">
           <MapPin className="w-4 h-4 text-cyan-400" />
           <span className="text-xs text-white/80 font-medium">
-            {filteredVehicles.length} vehicle{filteredVehicles.length !== 1 ? "s" : ""} in view
+            {activeFilter === "stations" 
+              ? `${stations.length} station${stations.length !== 1 ? "s" : ""} in view`
+              : activeFilter === "evs"
+              ? `${filteredVehicles.length} EV${filteredVehicles.length !== 1 ? "s" : ""} in view`
+              : `${filteredVehicles.length} EV${filteredVehicles.length !== 1 ? "s" : ""}, ${stations.length} station${stations.length !== 1 ? "s" : ""} in view`
+            }
           </span>
         </div>
       </div>
