@@ -14,7 +14,7 @@ interface FleetMapProps {
   onVehicleSelect?: (vehicleId: string) => void;
 }
 
-const INDIA_CENTER: [number, number] = [20.5937, 78.9629];
+const BANGALORE_CENTER: [number, number] = [12.9716, 77.5946];
 
 const INDIAN_CITIES: { name: string; lat: number; lng: number }[] = [
   { name: "Delhi", lat: 28.6139, lng: 77.2090 },
@@ -228,16 +228,14 @@ export function FleetMap({ vehicles, stations = [], filter = "all", onFilterChan
     
     return filteredVehicles.map((v) => {
       const hash = hashCode(v.id);
-      const cityIndex = hash % INDIAN_CITIES.length;
-      const city = INDIAN_CITIES[cityIndex];
       
-      const latOffset = ((hash % 100) - 50) / 100;
-      const lngOffset = (((hash >> 8) % 100) - 50) / 100;
+      const latOffset = ((hash % 100) - 50) / 500;
+      const lngOffset = (((hash >> 8) % 100) - 50) / 500;
       
       return {
         vehicle: v,
-        lat: city.lat + latOffset,
-        lng: city.lng + lngOffset,
+        lat: BANGALORE_CENTER[0] + latOffset,
+        lng: BANGALORE_CENTER[1] + lngOffset,
       };
     });
   }, [filteredVehicles]);
@@ -246,8 +244,8 @@ export function FleetMap({ vehicles, stations = [], filter = "all", onFilterChan
     if (!mapContainerRef.current || mapRef.current) return;
 
     const map = L.map(mapContainerRef.current, {
-      center: INDIA_CENTER,
-      zoom: 5,
+      center: BANGALORE_CENTER,
+      zoom: 12,
       zoomControl: false,
       attributionControl: true,
       minZoom: 4,
