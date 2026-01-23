@@ -247,7 +247,7 @@ export function FleetMap({ vehicles, stations = [], filter = "all", onFilterChan
 
     const map = L.map(mapContainerRef.current, {
       center: BANGALORE_CENTER,
-      zoom: 14,
+      zoom: 13,
       zoomControl: false,
       attributionControl: true,
       minZoom: 4,
