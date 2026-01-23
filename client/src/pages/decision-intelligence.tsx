@@ -299,18 +299,8 @@ export default function DecisionIntelligence() {
               "transition-all duration-300",
               selectedVehicleId && "ring-2 ring-cyan-400/50 shadow-[0_0_30px_rgba(0,212,255,0.15)]"
             )}>
-              <GlassCardHeader className="flex flex-row items-center justify-between">
+              <GlassCardHeader>
                 <GlassCardTitle>Charging Parameters</GlassCardTitle>
-                {selectedVehicleId && (
-                  <motion.div
-                    initial={{ scale: 0, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    className="flex items-center gap-1.5 px-2 py-1 bg-cyan-400/20 rounded-full"
-                  >
-                    <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Selected</span>
-                  </motion.div>
-                )}
               </GlassCardHeader>
               
               {selectedVehicleId && vehicles?.find(v => v.id === selectedVehicleId) && (
