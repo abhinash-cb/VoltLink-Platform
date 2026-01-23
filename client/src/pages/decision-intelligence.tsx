@@ -289,40 +289,108 @@ export default function DecisionIntelligence() {
         </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8" id="recommendations-section">
-          <GlassCard className="lg:col-span-1">
-            <GlassCardHeader>
-              <GlassCardTitle>Charging Parameters</GlassCardTitle>
-            </GlassCardHeader>
-            
-            <div className="space-y-6">
-              <div>
-                <label className="text-xs uppercase tracking-widest text-white/50 mb-3 block">
-                  Select Vehicle
-                </label>
-                <Select value={selectedVehicleId} onValueChange={setSelectedVehicleId}>
-                  <SelectTrigger 
-                    className="bg-white/5 border-white/10 text-white"
-                    data-testid="select-vehicle"
+          <motion.div
+            key={selectedVehicleId || "empty"}
+            initial={{ scale: 0.98, opacity: 0.8 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.3 }}
+            className="lg:col-span-1"
+          >
+            <GlassCard className={cn(
+              "transition-all duration-300",
+              selectedVehicleId && "ring-2 ring-cyan-400/50 shadow-[0_0_30px_rgba(0,212,255,0.15)]"
+            )}>
+              <GlassCardHeader className="flex flex-row items-center justify-between">
+                <GlassCardTitle>Charging Parameters</GlassCardTitle>
+                {selectedVehicleId && (
+                  <motion.div
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    className="flex items-center gap-1.5 px-2 py-1 bg-cyan-400/20 rounded-full"
                   >
-                    <SelectValue placeholder="Choose a vehicle" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-[#1a1a1a] border-white/10">
-                    {vehicles?.map((vehicle) => (
-                      <SelectItem 
-                        key={vehicle.id} 
-                        value={vehicle.id}
-                        className="text-white hover:bg-white/10"
-                      >
-                        <div className="flex items-center gap-2">
-                          <Car className="w-4 h-4" />
-                          <span>{vehicle.registrationNumber}</span>
-                          <span className="text-white/50 text-xs">({Math.round(vehicle.currentSoc)}%)</span>
+                    <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Selected</span>
+                  </motion.div>
+                )}
+              </GlassCardHeader>
+              
+              {selectedVehicleId && vehicles?.find(v => v.id === selectedVehicleId) && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mb-6 p-4 bg-gradient-to-r from-cyan-400/10 to-transparent border border-cyan-400/20 rounded-xl"
+                >
+                  {(() => {
+                    const selectedVehicle = vehicles.find(v => v.id === selectedVehicleId);
+                    if (!selectedVehicle) return null;
+                    const vehicleImg = vehicleImages[selectedVehicle.type] || tataNexonImg;
+                    const batteryColor = selectedVehicle.currentSoc <= 20 ? "text-red-400" : selectedVehicle.currentSoc <= 50 ? "text-orange-400" : "text-emerald-400";
+                    
+                    return (
+                      <div className="flex items-center gap-4">
+                        <div className="w-16 h-16 rounded-lg overflow-hidden border border-white/10 flex-shrink-0">
+                          <img 
+                            src={vehicleImg} 
+                            alt={selectedVehicle.type}
+                            className="w-full h-full object-cover"
+                          />
                         </div>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+                        <div className="flex-1 min-w-0">
+                          <h4 className="text-white font-bold text-sm truncate">{selectedVehicle.registrationNumber}</h4>
+                          <p className="text-white/50 text-xs truncate">{selectedVehicle.type}</p>
+                          <div className="flex items-center gap-2 mt-2">
+                            <div className="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
+                              <motion.div 
+                                className={cn(
+                                  "h-full rounded-full",
+                                  selectedVehicle.currentSoc <= 20 ? "bg-red-400" : selectedVehicle.currentSoc <= 50 ? "bg-orange-400" : "bg-emerald-400"
+                                )}
+                                initial={{ width: 0 }}
+                                animate={{ width: `${selectedVehicle.currentSoc}%` }}
+                                transition={{ duration: 0.5, ease: "easeOut" }}
+                              />
+                            </div>
+                            <span className={cn("text-sm font-bold", batteryColor)}>{Math.round(selectedVehicle.currentSoc)}%</span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </motion.div>
+              )}
+              
+              <div className="space-y-6">
+                <div>
+                  <label className="text-xs uppercase tracking-widest text-white/50 mb-3 block">
+                    {selectedVehicleId ? "Change Vehicle" : "Select Vehicle"}
+                  </label>
+                  <Select value={selectedVehicleId} onValueChange={setSelectedVehicleId}>
+                    <SelectTrigger 
+                      className={cn(
+                        "bg-white/5 border-white/10 text-white transition-all",
+                        !selectedVehicleId && "border-cyan-400/50 animate-pulse"
+                      )}
+                      data-testid="select-vehicle"
+                    >
+                      <SelectValue placeholder="Tap a vehicle on map or select here" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-[#1a1a1a] border-white/10">
+                      {vehicles?.map((vehicle) => (
+                        <SelectItem 
+                          key={vehicle.id} 
+                          value={vehicle.id}
+                          className="text-white hover:bg-white/10"
+                        >
+                          <div className="flex items-center gap-2">
+                            <Car className="w-4 h-4" />
+                            <span>{vehicle.registrationNumber}</span>
+                            <span className="text-white/50 text-xs">({Math.round(vehicle.currentSoc)}%)</span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
 
               <div>
                 <div className="flex items-center justify-between mb-3">
@@ -361,6 +429,7 @@ export default function DecisionIntelligence() {
               </div>
             </div>
           </GlassCard>
+          </motion.div>
 
           <div className="lg:col-span-2">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
