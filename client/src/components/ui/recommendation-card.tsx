@@ -129,21 +129,18 @@ export function RecommendationCard({
             <div className="flex items-center gap-6">
               <div className="flex flex-col gap-1">
                 <span className="text-xs text-white/50 uppercase tracking-widest">Score</span>
-                <div className="flex items-center gap-2">
-                  <span className="text-2xl font-black text-cyan-400">{recommendation.score}</span>
-                  <div className="flex gap-1">
-                    {[...Array(5)].map((_, i) => (
-                      <div 
-                        key={i}
-                        className={cn(
-                          "w-2.5 h-2.5 rounded-full",
-                          i < Math.round(recommendation.score / 20) 
-                            ? "bg-cyan-400 shadow-[0_0_8px_rgba(0,212,255,0.6)]" 
-                            : "bg-white/20"
-                        )}
-                      />
-                    ))}
-                  </div>
+                <div className="flex gap-1.5">
+                  {[...Array(5)].map((_, i) => (
+                    <div 
+                      key={i}
+                      className={cn(
+                        "w-3 h-3 rounded-full",
+                        i < Math.round(recommendation.score / 20) 
+                          ? "bg-cyan-400 shadow-[0_0_8px_rgba(0,212,255,0.6)]" 
+                          : "bg-white/20"
+                      )}
+                    />
+                  ))}
                 </div>
               </div>
               <div className="flex flex-col gap-1">
