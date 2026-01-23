@@ -65,7 +65,7 @@ export function Navigation() {
                         data-testid={`link-nav-${item.path.replace('/', '') || 'home'}`}
                       >
                         <item.icon className="w-4 h-4" />
-                        <span className="hidden xl:inline">{item.label}</span>
+                        <span className="hidden xl:inline uppercase text-xs tracking-wide">{item.label}</span>
                       </div>
                     </Link>
                   );
@@ -108,7 +108,7 @@ export function Navigation() {
                     )}
                   >
                     <item.icon className="w-5 h-5" />
-                    <span>{item.label}</span>
+                    <span className="uppercase text-sm tracking-wide">{item.label}</span>
                   </div>
                 </Link>
               );
