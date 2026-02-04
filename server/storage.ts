@@ -21,6 +21,11 @@ import type {
   CPO,
   GridWindowType,
   VehicleTypeName,
+  CreditListing,
+  InsertCreditListing,
+  CreditTransaction,
+  InsertCreditTransaction,
+  MarketplaceStats,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -58,6 +63,15 @@ export interface IStorage {
   
   // Dashboard
   getDashboardStats(): Promise<DashboardStats>;
+  
+  // ONDC Marketplace
+  getCreditListings(filters?: { creditType?: string; orderType?: string; status?: string }): Promise<CreditListing[]>;
+  getCreditListing(id: string): Promise<CreditListing | undefined>;
+  createCreditListing(listing: InsertCreditListing): Promise<CreditListing>;
+  updateCreditListingStatus(id: string, status: string): Promise<CreditListing | undefined>;
+  getCreditTransactions(fleetId?: string): Promise<CreditTransaction[]>;
+  createCreditTransaction(transaction: InsertCreditTransaction): Promise<CreditTransaction>;
+  getMarketplaceStats(): Promise<MarketplaceStats>;
 }
 
 // Dummy Data Generator
@@ -331,6 +345,8 @@ export class MemStorage implements IStorage {
   private sessions: Map<string, ChargingSession>;
   private gridPricingWindows: Map<string, GridPricingWindow>;
   private credits: Map<string, EnergyCredit>;
+  private creditListings: Map<string, CreditListing>;
+  private creditTransactions: Map<string, CreditTransaction>;
 
   constructor() {
     const data = generateDummyData();
@@ -342,6 +358,114 @@ export class MemStorage implements IStorage {
     this.sessions = new Map(data.sessions.map(s => [s.id, s]));
     this.gridPricingWindows = new Map(data.gridPricingWindows.map(g => [g.id, g]));
     this.credits = new Map(data.credits.map(c => [c.id, c]));
+    
+    // Initialize ONDC marketplace with seed data
+    this.creditListings = new Map();
+    this.creditTransactions = new Map();
+    this.seedMarketplaceData(data.fleets);
+  }
+  
+  private seedMarketplaceData(fleets: Fleet[]) {
+    const creditTypes: Array<"off-peak-bonus" | "green-energy" | "efficiency-bonus"> = ["off-peak-bonus", "green-energy", "efficiency-bonus"];
+    const now = new Date();
+    
+    // Seed sell listings
+    const listings: CreditListing[] = [
+      {
+        id: randomUUID(),
+        fleetId: fleets[0]?.id || "fleet-1",
+        fleetName: fleets[0]?.name || "Metro City Logistics",
+        orderType: "sell",
+        creditType: "off-peak-bonus",
+        quantity: 150,
+        pricePerCredit: 2.5,
+        status: "open",
+        createdAt: new Date(now.getTime() - 2 * 60 * 60 * 1000).toISOString(),
+        expiresAt: new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString(),
+        ondcRefId: `ONDC-${Date.now().toString(36).toUpperCase()}-001`,
+      },
+      {
+        id: randomUUID(),
+        fleetId: fleets[1]?.id || "fleet-2",
+        fleetName: fleets[1]?.name || "Green Wheels Transport",
+        orderType: "sell",
+        creditType: "green-energy",
+        quantity: 200,
+        pricePerCredit: 3.0,
+        status: "open",
+        createdAt: new Date(now.getTime() - 4 * 60 * 60 * 1000).toISOString(),
+        expiresAt: new Date(now.getTime() + 48 * 60 * 60 * 1000).toISOString(),
+        ondcRefId: `ONDC-${Date.now().toString(36).toUpperCase()}-002`,
+      },
+      {
+        id: randomUUID(),
+        fleetId: fleets[2]?.id || "fleet-3",
+        fleetName: fleets[2]?.name || "Swift EV Fleet",
+        orderType: "sell",
+        creditType: "efficiency-bonus",
+        quantity: 75,
+        pricePerCredit: 2.8,
+        status: "open",
+        createdAt: new Date(now.getTime() - 1 * 60 * 60 * 1000).toISOString(),
+        expiresAt: new Date(now.getTime() + 72 * 60 * 60 * 1000).toISOString(),
+        ondcRefId: `ONDC-${Date.now().toString(36).toUpperCase()}-003`,
+      },
+      {
+        id: randomUUID(),
+        fleetId: fleets[0]?.id || "fleet-1",
+        fleetName: fleets[0]?.name || "Metro City Logistics",
+        orderType: "buy",
+        creditType: "green-energy",
+        quantity: 100,
+        pricePerCredit: 2.7,
+        status: "open",
+        createdAt: new Date(now.getTime() - 30 * 60 * 1000).toISOString(),
+        expiresAt: new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString(),
+        ondcRefId: `ONDC-${Date.now().toString(36).toUpperCase()}-004`,
+      },
+    ];
+    
+    listings.forEach(l => this.creditListings.set(l.id, l));
+    
+    // Seed completed transactions
+    const transactions: CreditTransaction[] = [
+      {
+        id: randomUUID(),
+        buyerFleetId: fleets[1]?.id || "fleet-2",
+        buyerFleetName: fleets[1]?.name || "Green Wheels Transport",
+        sellerFleetId: fleets[0]?.id || "fleet-1",
+        sellerFleetName: fleets[0]?.name || "Metro City Logistics",
+        creditType: "off-peak-bonus",
+        quantity: 50,
+        pricePerCredit: 2.4,
+        totalAmount: 120,
+        status: "settled",
+        createdAt: new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString(),
+        settledAt: new Date(now.getTime() - 23 * 60 * 60 * 1000).toISOString(),
+        ondcTxnId: `TXN-${Date.now().toString(36).toUpperCase()}-001`,
+        buyerListingId: null,
+        sellerListingId: listings[0].id,
+      },
+      {
+        id: randomUUID(),
+        buyerFleetId: fleets[2]?.id || "fleet-3",
+        buyerFleetName: fleets[2]?.name || "Swift EV Fleet",
+        sellerFleetId: fleets[1]?.id || "fleet-2",
+        sellerFleetName: fleets[1]?.name || "Green Wheels Transport",
+        creditType: "green-energy",
+        quantity: 30,
+        pricePerCredit: 2.9,
+        totalAmount: 87,
+        status: "settled",
+        createdAt: new Date(now.getTime() - 48 * 60 * 60 * 1000).toISOString(),
+        settledAt: new Date(now.getTime() - 47 * 60 * 60 * 1000).toISOString(),
+        ondcTxnId: `TXN-${Date.now().toString(36).toUpperCase()}-002`,
+        buyerListingId: null,
+        sellerListingId: listings[1].id,
+      },
+    ];
+    
+    transactions.forEach(t => this.creditTransactions.set(t.id, t));
   }
 
   // Stations
@@ -591,6 +715,101 @@ export class MemStorage implements IStorage {
       totalCreditsEarned: totalCredits,
       avgCostPerKm,
       totalStations: stations.length,
+    };
+  }
+
+  // ONDC Marketplace Methods
+  async getCreditListings(filters?: { creditType?: string; orderType?: string; status?: string }): Promise<CreditListing[]> {
+    let listings = Array.from(this.creditListings.values());
+    
+    if (filters?.creditType) {
+      listings = listings.filter(l => l.creditType === filters.creditType);
+    }
+    if (filters?.orderType) {
+      listings = listings.filter(l => l.orderType === filters.orderType);
+    }
+    if (filters?.status) {
+      listings = listings.filter(l => l.status === filters.status);
+    }
+    
+    return listings.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  async getCreditListing(id: string): Promise<CreditListing | undefined> {
+    return this.creditListings.get(id);
+  }
+
+  async createCreditListing(listing: InsertCreditListing): Promise<CreditListing> {
+    const id = randomUUID();
+    const now = new Date();
+    const newListing: CreditListing = {
+      ...listing,
+      id,
+      createdAt: now.toISOString(),
+      ondcRefId: `ONDC-${Date.now().toString(36).toUpperCase()}-${id.slice(0, 4).toUpperCase()}`,
+    };
+    this.creditListings.set(id, newListing);
+    return newListing;
+  }
+
+  async updateCreditListingStatus(id: string, status: string): Promise<CreditListing | undefined> {
+    const listing = this.creditListings.get(id);
+    if (!listing) return undefined;
+    
+    const updatedListing = { ...listing, status: status as CreditListing["status"] };
+    this.creditListings.set(id, updatedListing);
+    return updatedListing;
+  }
+
+  async getCreditTransactions(fleetId?: string): Promise<CreditTransaction[]> {
+    let transactions = Array.from(this.creditTransactions.values());
+    
+    if (fleetId) {
+      transactions = transactions.filter(t => t.buyerFleetId === fleetId || t.sellerFleetId === fleetId);
+    }
+    
+    return transactions.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  async createCreditTransaction(transaction: InsertCreditTransaction): Promise<CreditTransaction> {
+    const id = randomUUID();
+    const now = new Date();
+    const newTransaction: CreditTransaction = {
+      ...transaction,
+      id,
+      createdAt: now.toISOString(),
+      settledAt: null,
+      ondcTxnId: `TXN-${Date.now().toString(36).toUpperCase()}-${id.slice(0, 4).toUpperCase()}`,
+    };
+    this.creditTransactions.set(id, newTransaction);
+    return newTransaction;
+  }
+
+  async getMarketplaceStats(): Promise<MarketplaceStats> {
+    const listings = Array.from(this.creditListings.values()).filter(l => l.status === "open");
+    const transactions = Array.from(this.creditTransactions.values());
+    
+    const now = new Date();
+    const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const recentTransactions = transactions.filter(t => new Date(t.createdAt) >= dayAgo);
+    
+    const volume24h = recentTransactions.reduce((sum, t) => sum + t.totalAmount, 0);
+    const allPrices = listings.map(l => l.pricePerCredit);
+    const avgPrice = allPrices.length > 0 ? allPrices.reduce((a, b) => a + b, 0) / allPrices.length : 0;
+    
+    const priceByType: Record<string, number> = {};
+    ["off-peak-bonus", "green-energy", "efficiency-bonus"].forEach(type => {
+      const typeListings = listings.filter(l => l.creditType === type);
+      if (typeListings.length > 0) {
+        priceByType[type] = typeListings.reduce((sum, l) => sum + l.pricePerCredit, 0) / typeListings.length;
+      }
+    });
+    
+    return {
+      totalListings: listings.length,
+      totalVolume24h: volume24h,
+      avgPricePerCredit: avgPrice,
+      priceByType,
     };
   }
 }

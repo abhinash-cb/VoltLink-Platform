@@ -192,3 +192,58 @@ export const dashboardStatsSchema = z.object({
 });
 
 export type DashboardStats = z.infer<typeof dashboardStatsSchema>;
+
+// ONDC Marketplace Types
+export type OrderType = "buy" | "sell";
+export type OrderStatus = "open" | "matched" | "completed" | "cancelled";
+export type CreditType = "off-peak-bonus" | "green-energy" | "efficiency-bonus";
+
+// ONDC Credit Listing Schema (Order Book Entry)
+export const creditListingSchema = z.object({
+  id: z.string(),
+  fleetId: z.string(),
+  fleetName: z.string(),
+  orderType: z.enum(["buy", "sell"]),
+  creditType: z.enum(["off-peak-bonus", "green-energy", "efficiency-bonus"]),
+  quantity: z.number().positive(),
+  pricePerCredit: z.number().positive(),
+  status: z.enum(["open", "matched", "completed", "cancelled"]),
+  createdAt: z.string(),
+  expiresAt: z.string().nullable(),
+  ondcRefId: z.string(), // ONDC-compatible reference ID
+});
+
+export type CreditListing = z.infer<typeof creditListingSchema>;
+export type InsertCreditListing = Omit<CreditListing, "id" | "ondcRefId" | "createdAt">;
+
+// ONDC Credit Transaction Schema (Completed Trade)
+export const creditTransactionSchema = z.object({
+  id: z.string(),
+  buyerFleetId: z.string(),
+  buyerFleetName: z.string(),
+  sellerFleetId: z.string(),
+  sellerFleetName: z.string(),
+  creditType: z.enum(["off-peak-bonus", "green-energy", "efficiency-bonus"]),
+  quantity: z.number().positive(),
+  pricePerCredit: z.number().positive(),
+  totalAmount: z.number().positive(),
+  status: z.enum(["pending", "confirmed", "settled", "failed"]),
+  createdAt: z.string(),
+  settledAt: z.string().nullable(),
+  ondcTxnId: z.string(), // ONDC transaction reference
+  buyerListingId: z.string().nullable(),
+  sellerListingId: z.string(),
+});
+
+export type CreditTransaction = z.infer<typeof creditTransactionSchema>;
+export type InsertCreditTransaction = Omit<CreditTransaction, "id" | "ondcTxnId" | "createdAt" | "settledAt">;
+
+// ONDC Marketplace Stats Schema
+export const marketplaceStatsSchema = z.object({
+  totalListings: z.number(),
+  totalVolume24h: z.number(),
+  avgPricePerCredit: z.number(),
+  priceByType: z.record(z.string(), z.number()),
+});
+
+export type MarketplaceStats = z.infer<typeof marketplaceStatsSchema>;
