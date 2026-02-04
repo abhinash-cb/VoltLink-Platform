@@ -106,6 +106,7 @@ Preferred communication style: Simple, everyday language.
 
 ### Data Models (shared/schema.ts)
 - Station, Charger, Fleet, Vehicle, ChargingSession, GridPricingWindow, EnergyCredit, Recommendation
+- CreditListing, CreditTransaction, MarketplaceStats (ONDC marketplace)
 
 ### API Endpoints (server/routes.ts)
 - GET /api/dashboard/stats - Dashboard statistics
@@ -118,6 +119,15 @@ Preferred communication style: Simple, everyday language.
 - GET /api/grid/current - Current grid window (peak/off-peak/super-off-peak)
 - GET /api/decisions/recommend - Charging recommendations
 - GET /api/credits - Energy credits (optional fleetId filter)
+
+### ONDC Marketplace API Endpoints
+- GET /api/marketplace/listings - List credit listings (filters: creditType, orderType, status)
+- GET /api/marketplace/listings/:id - Get single listing
+- POST /api/marketplace/listings - Create new listing
+- PATCH /api/marketplace/listings/:id/status - Update listing status
+- GET /api/marketplace/transactions - List transactions (optional fleetId filter)
+- POST /api/marketplace/transactions - Create new transaction
+- GET /api/marketplace/stats - Get marketplace statistics (totalListings, 24h volume, avg price)
 
 ### Design System
 - Dark theme with glassmorphism effects (backdrop-blur, glass borders)

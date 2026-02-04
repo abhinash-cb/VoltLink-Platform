@@ -216,6 +216,16 @@ export const creditListingSchema = z.object({
 export type CreditListing = z.infer<typeof creditListingSchema>;
 export type InsertCreditListing = Omit<CreditListing, "id" | "ondcRefId" | "createdAt">;
 
+// Insert schema for validation (omits auto-generated fields)
+export const insertCreditListingSchema = creditListingSchema.omit({
+  id: true,
+  ondcRefId: true,
+  createdAt: true,
+});
+
+// Order status enum for validation
+export const orderStatusSchema = z.enum(["open", "matched", "completed", "cancelled"]);
+
 // ONDC Credit Transaction Schema (Completed Trade)
 export const creditTransactionSchema = z.object({
   id: z.string(),
@@ -237,6 +247,17 @@ export const creditTransactionSchema = z.object({
 
 export type CreditTransaction = z.infer<typeof creditTransactionSchema>;
 export type InsertCreditTransaction = Omit<CreditTransaction, "id" | "ondcTxnId" | "createdAt" | "settledAt">;
+
+// Insert schema for validation (omits auto-generated fields)
+export const insertCreditTransactionSchema = creditTransactionSchema.omit({
+  id: true,
+  ondcTxnId: true,
+  createdAt: true,
+  settledAt: true,
+});
+
+// Transaction status enum for validation
+export const transactionStatusSchema = z.enum(["pending", "confirmed", "settled", "failed"]);
 
 // ONDC Marketplace Stats Schema
 export const marketplaceStatsSchema = z.object({

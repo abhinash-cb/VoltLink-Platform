@@ -26,6 +26,7 @@ import type {
   CreditTransaction,
   InsertCreditTransaction,
   MarketplaceStats,
+  OrderStatus,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -68,7 +69,7 @@ export interface IStorage {
   getCreditListings(filters?: { creditType?: string; orderType?: string; status?: string }): Promise<CreditListing[]>;
   getCreditListing(id: string): Promise<CreditListing | undefined>;
   createCreditListing(listing: InsertCreditListing): Promise<CreditListing>;
-  updateCreditListingStatus(id: string, status: string): Promise<CreditListing | undefined>;
+  updateCreditListingStatus(id: string, status: OrderStatus): Promise<CreditListing | undefined>;
   getCreditTransactions(fleetId?: string): Promise<CreditTransaction[]>;
   createCreditTransaction(transaction: InsertCreditTransaction): Promise<CreditTransaction>;
   getMarketplaceStats(): Promise<MarketplaceStats>;
@@ -752,11 +753,11 @@ export class MemStorage implements IStorage {
     return newListing;
   }
 
-  async updateCreditListingStatus(id: string, status: string): Promise<CreditListing | undefined> {
+  async updateCreditListingStatus(id: string, status: OrderStatus): Promise<CreditListing | undefined> {
     const listing = this.creditListings.get(id);
     if (!listing) return undefined;
     
-    const updatedListing = { ...listing, status: status as CreditListing["status"] };
+    const updatedListing = { ...listing, status };
     this.creditListings.set(id, updatedListing);
     return updatedListing;
   }

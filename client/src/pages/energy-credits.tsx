@@ -8,7 +8,13 @@ import {
   Zap,
   Award,
   Calendar,
-  ArrowUpRight
+  ArrowUpRight,
+  ArrowDownRight,
+  ShoppingCart,
+  Store,
+  BarChart3,
+  Activity,
+  Clock
 } from "lucide-react";
 import { HeroMetric, MetricCard } from "@/components/ui/metric-card";
 import { GlassCard, GlassCardHeader, GlassCardTitle } from "@/components/ui/glass-card";
@@ -16,7 +22,9 @@ import { ChartContainer, MetricSkeleton, TableSkeleton } from "@/components/char
 import { GlassTable, GlassTableHeader, GlassTableBody, GlassTableRow, GlassTableCell } from "@/components/ui/glass-table";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
 import { cn } from "@/lib/utils";
-import type { EnergyCredit, Fleet } from "@shared/schema";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { EnergyCredit, Fleet, CreditListing, CreditTransaction, MarketplaceStats } from "@shared/schema";
 
 const creditTypeConfig = {
   "off-peak-bonus": {
@@ -44,6 +52,7 @@ const creditTypeConfig = {
 
 export default function EnergyCredits() {
   const [selectedFleetId, setSelectedFleetId] = useState<string | null>(null);
+  const [marketplaceTab, setMarketplaceTab] = useState<string>("orderbook");
 
   const { data: fleets, isLoading: fleetsLoading } = useQuery<Fleet[]>({
     queryKey: ["/api/fleets"],
@@ -51,6 +60,18 @@ export default function EnergyCredits() {
 
   const { data: credits, isLoading: creditsLoading } = useQuery<EnergyCredit[]>({
     queryKey: ["/api/credits", selectedFleetId],
+  });
+
+  const { data: listings, isLoading: listingsLoading } = useQuery<CreditListing[]>({
+    queryKey: ["/api/marketplace/listings"],
+  });
+
+  const { data: transactions, isLoading: transactionsLoading } = useQuery<CreditTransaction[]>({
+    queryKey: ["/api/marketplace/transactions"],
+  });
+
+  const { data: marketStats, isLoading: statsLoading } = useQuery<MarketplaceStats>({
+    queryKey: ["/api/marketplace/stats"],
   });
 
   const totalCredits = credits?.reduce((sum, c) => sum + c.creditsEarned, 0) || 0;
@@ -389,6 +410,241 @@ export default function EnergyCredits() {
             </div>
           </div>
         </GlassCard>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          className="mt-8"
+        >
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-500/30 to-emerald-500/30 flex items-center justify-center">
+              <Store className="w-5 h-5 text-cyan-400" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold text-white">ONDC Marketplace</h2>
+              <p className="text-sm text-white/50">Trade energy credits with other fleets</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="backdrop-blur-xl bg-white/[0.03] border border-cyan-500/30 rounded-lg p-4"
+            >
+              <div className="flex items-center gap-2 mb-2">
+                <BarChart3 className="w-4 h-4 text-cyan-400" />
+                <span className="text-sm text-white/60">Active Listings</span>
+              </div>
+              <div className="text-2xl font-bold text-white">
+                {statsLoading ? "..." : marketStats?.totalListings || 0}
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.1 }}
+              className="backdrop-blur-xl bg-white/[0.03] border border-emerald-500/30 rounded-lg p-4"
+            >
+              <div className="flex items-center gap-2 mb-2">
+                <Activity className="w-4 h-4 text-emerald-400" />
+                <span className="text-sm text-white/60">24h Volume</span>
+              </div>
+              <div className="text-2xl font-bold text-emerald-400">
+                {statsLoading ? "..." : `₹${(marketStats?.totalVolume24h || 0).toLocaleString()}`}
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.2 }}
+              className="backdrop-blur-xl bg-white/[0.03] border border-purple-500/30 rounded-lg p-4"
+            >
+              <div className="flex items-center gap-2 mb-2">
+                <Coins className="w-4 h-4 text-purple-400" />
+                <span className="text-sm text-white/60">Avg Price</span>
+              </div>
+              <div className="text-2xl font-bold text-purple-400">
+                {statsLoading ? "..." : `₹${(marketStats?.avgPricePerCredit || 0).toFixed(2)}`}
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.3 }}
+              className="backdrop-blur-xl bg-white/[0.03] border border-orange-500/30 rounded-lg p-4"
+            >
+              <div className="flex items-center gap-2 mb-2">
+                <TrendingUp className="w-4 h-4 text-orange-400" />
+                <span className="text-sm text-white/60">Transactions</span>
+              </div>
+              <div className="text-2xl font-bold text-white">
+                {transactionsLoading ? "..." : transactions?.length || 0}
+              </div>
+            </motion.div>
+          </div>
+
+          <GlassCard>
+            <GlassCardHeader>
+              <Tabs value={marketplaceTab} onValueChange={setMarketplaceTab} className="w-full">
+                <TabsList className="bg-white/5 border border-white/10">
+                  <TabsTrigger value="orderbook" className="data-[state=active]:bg-cyan-500/20" data-testid="tab-orderbook">
+                    Order Book
+                  </TabsTrigger>
+                  <TabsTrigger value="transactions" className="data-[state=active]:bg-cyan-500/20" data-testid="tab-transactions">
+                    Trade History
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </GlassCardHeader>
+
+            {marketplaceTab === "orderbook" && (
+              <div className="overflow-x-auto -mx-6">
+                {listingsLoading ? (
+                  <TableSkeleton rows={4} />
+                ) : (
+                  <GlassTable>
+                    <GlassTableHeader>
+                      <GlassTableRow isHeader>
+                        <GlassTableCell isHeader>Type</GlassTableCell>
+                        <GlassTableCell isHeader>Fleet</GlassTableCell>
+                        <GlassTableCell isHeader>Credit Type</GlassTableCell>
+                        <GlassTableCell isHeader>Quantity</GlassTableCell>
+                        <GlassTableCell isHeader>Price/Credit</GlassTableCell>
+                        <GlassTableCell isHeader>Total</GlassTableCell>
+                        <GlassTableCell isHeader>Status</GlassTableCell>
+                      </GlassTableRow>
+                    </GlassTableHeader>
+                    <GlassTableBody>
+                      {listings?.map((listing) => {
+                        const config = creditTypeConfig[listing.creditType];
+                        const Icon = config.icon;
+                        const isSell = listing.orderType === "sell";
+                        return (
+                          <GlassTableRow key={listing.id}>
+                            <GlassTableCell>
+                              <span className={cn(
+                                "inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-bold uppercase tracking-wide",
+                                isSell ? "bg-red-500/20 text-red-400 border border-red-500/30" : "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                              )}>
+                                {isSell ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
+                                {listing.orderType}
+                              </span>
+                            </GlassTableCell>
+                            <GlassTableCell>
+                              <span className="font-medium text-white">{listing.fleetName}</span>
+                            </GlassTableCell>
+                            <GlassTableCell>
+                              <span className={cn(
+                                "inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-bold uppercase tracking-wide border",
+                                config.bg, config.border, config.color
+                              )}>
+                                <Icon className="w-3 h-3" />
+                                {config.label}
+                              </span>
+                            </GlassTableCell>
+                            <GlassTableCell>
+                              <span className="font-mono text-white">{listing.quantity}</span>
+                            </GlassTableCell>
+                            <GlassTableCell>
+                              <span className="font-mono text-cyan-400">₹{listing.pricePerCredit.toFixed(2)}</span>
+                            </GlassTableCell>
+                            <GlassTableCell>
+                              <span className="font-mono font-bold text-white">
+                                ₹{(listing.quantity * listing.pricePerCredit).toFixed(2)}
+                              </span>
+                            </GlassTableCell>
+                            <GlassTableCell>
+                              <Badge variant={listing.status === "open" ? "default" : "secondary"} className={cn(
+                                listing.status === "open" && "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
+                              )}>
+                                {listing.status}
+                              </Badge>
+                            </GlassTableCell>
+                          </GlassTableRow>
+                        );
+                      })}
+                    </GlassTableBody>
+                  </GlassTable>
+                )}
+              </div>
+            )}
+
+            {marketplaceTab === "transactions" && (
+              <div className="overflow-x-auto -mx-6">
+                {transactionsLoading ? (
+                  <TableSkeleton rows={4} />
+                ) : (
+                  <GlassTable>
+                    <GlassTableHeader>
+                      <GlassTableRow isHeader>
+                        <GlassTableCell isHeader>Date</GlassTableCell>
+                        <GlassTableCell isHeader>Buyer</GlassTableCell>
+                        <GlassTableCell isHeader>Seller</GlassTableCell>
+                        <GlassTableCell isHeader>Credit Type</GlassTableCell>
+                        <GlassTableCell isHeader>Qty</GlassTableCell>
+                        <GlassTableCell isHeader>Total</GlassTableCell>
+                        <GlassTableCell isHeader>Status</GlassTableCell>
+                      </GlassTableRow>
+                    </GlassTableHeader>
+                    <GlassTableBody>
+                      {transactions?.map((txn) => {
+                        const config = creditTypeConfig[txn.creditType];
+                        const Icon = config.icon;
+                        return (
+                          <GlassTableRow key={txn.id}>
+                            <GlassTableCell>
+                              <div className="flex items-center gap-2">
+                                <Clock className="w-4 h-4 text-white/40" />
+                                <span>{new Date(txn.createdAt).toLocaleDateString()}</span>
+                              </div>
+                            </GlassTableCell>
+                            <GlassTableCell>
+                              <span className="text-emerald-400">{txn.buyerFleetName}</span>
+                            </GlassTableCell>
+                            <GlassTableCell>
+                              <span className="text-red-400">{txn.sellerFleetName}</span>
+                            </GlassTableCell>
+                            <GlassTableCell>
+                              <span className={cn(
+                                "inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-bold uppercase tracking-wide border",
+                                config.bg, config.border, config.color
+                              )}>
+                                <Icon className="w-3 h-3" />
+                                {config.label}
+                              </span>
+                            </GlassTableCell>
+                            <GlassTableCell>
+                              <span className="font-mono text-white">{txn.quantity}</span>
+                            </GlassTableCell>
+                            <GlassTableCell>
+                              <span className="font-mono font-bold text-cyan-400">
+                                ₹{txn.totalAmount.toFixed(2)}
+                              </span>
+                            </GlassTableCell>
+                            <GlassTableCell>
+                              <Badge variant="secondary" className={cn(
+                                txn.status === "settled" && "bg-emerald-500/20 text-emerald-400 border-emerald-500/30",
+                                txn.status === "pending" && "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
+                                txn.status === "confirmed" && "bg-cyan-500/20 text-cyan-400 border-cyan-500/30"
+                              )}>
+                                {txn.status}
+                              </Badge>
+                            </GlassTableCell>
+                          </GlassTableRow>
+                        );
+                      })}
+                    </GlassTableBody>
+                  </GlassTable>
+                )}
+              </div>
+            )}
+          </GlassCard>
+        </motion.div>
       </div>
     </div>
   );

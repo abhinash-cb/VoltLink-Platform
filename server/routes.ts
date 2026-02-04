@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { z } from "zod";
+import { insertCreditListingSchema, insertCreditTransactionSchema, orderStatusSchema } from "@shared/schema";
 
 const pricingUpdateSchema = z.object({
   peakPrice: z.number().min(0),
@@ -255,6 +256,96 @@ export async function registerRoutes(
       res.json(credits);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch fleet credits" });
+    }
+  });
+
+  // ONDC Marketplace - Credit Listings
+  app.get("/api/marketplace/listings", async (req, res) => {
+    try {
+      const filters = {
+        creditType: req.query.creditType as string | undefined,
+        orderType: req.query.orderType as string | undefined,
+        status: req.query.status as string | undefined,
+      };
+      const listings = await storage.getCreditListings(filters);
+      res.json(listings);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch marketplace listings" });
+    }
+  });
+
+  app.get("/api/marketplace/listings/:id", async (req, res) => {
+    try {
+      const listing = await storage.getCreditListing(req.params.id);
+      if (!listing) {
+        return res.status(404).json({ error: "Listing not found" });
+      }
+      res.json(listing);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch listing" });
+    }
+  });
+
+  app.post("/api/marketplace/listings", async (req, res) => {
+    try {
+      const parseResult = insertCreditListingSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ error: "Invalid listing data", details: parseResult.error.errors });
+      }
+      const listing = await storage.createCreditListing(parseResult.data);
+      res.status(201).json(listing);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to create listing" });
+    }
+  });
+
+  app.patch("/api/marketplace/listings/:id/status", async (req, res) => {
+    try {
+      const statusResult = orderStatusSchema.safeParse(req.body.status);
+      if (!statusResult.success) {
+        return res.status(400).json({ error: "Invalid status", details: statusResult.error.errors });
+      }
+      const listing = await storage.updateCreditListingStatus(req.params.id, statusResult.data);
+      if (!listing) {
+        return res.status(404).json({ error: "Listing not found" });
+      }
+      res.json(listing);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update listing status" });
+    }
+  });
+
+  // ONDC Marketplace - Transactions
+  app.get("/api/marketplace/transactions", async (req, res) => {
+    try {
+      const fleetId = req.query.fleetId as string | undefined;
+      const transactions = await storage.getCreditTransactions(fleetId);
+      res.json(transactions);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch transactions" });
+    }
+  });
+
+  app.post("/api/marketplace/transactions", async (req, res) => {
+    try {
+      const parseResult = insertCreditTransactionSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ error: "Invalid transaction data", details: parseResult.error.errors });
+      }
+      const transaction = await storage.createCreditTransaction(parseResult.data);
+      res.status(201).json(transaction);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to create transaction" });
+    }
+  });
+
+  // ONDC Marketplace - Stats
+  app.get("/api/marketplace/stats", async (req, res) => {
+    try {
+      const stats = await storage.getMarketplaceStats();
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch marketplace stats" });
     }
   });
 
