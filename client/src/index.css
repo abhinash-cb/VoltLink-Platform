@@ -63,10 +63,10 @@
   --chart-4: 30 90% 55%;
   --chart-5: 0 84% 60%;
 
-  --font-sans: 'Lekton', system-ui, sans-serif;
+  --font-sans: 'Sora', system-ui, sans-serif;
   --font-heading: 'Anta', system-ui, sans-serif;
-  --font-serif: 'Lekton', Georgia, serif;
-  --font-mono: 'Lekton', monospace;
+  --font-serif: 'Sora', Georgia, serif;
+  --font-mono: 'Sora', monospace;
   --radius: .375rem;
 
   --shadow-2xs: 0 0 10px rgba(0, 212, 255, 0.05);
