@@ -226,7 +226,7 @@ export default function EnergyCredits() {
             >
               <div className="absolute inset-0 bg-emerald-500/20 rounded-full blur-3xl" />
               <div className="relative backdrop-blur-xl bg-white/[0.03] border border-emerald-500/30 rounded-full px-12 py-10">
-                <div className="text-6xl md:text-7xl font-black text-emerald-400 tracking-tight">
+                <div className="text-6xl md:text-7xl font-black text-emerald-400 tracking-tight text-center">
                   {totalCredits.toLocaleString()}
                 </div>
                 <div className="text-sm uppercase tracking-[0.2em] text-white/50 text-center mt-2">
