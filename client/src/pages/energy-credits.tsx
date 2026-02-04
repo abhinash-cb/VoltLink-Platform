@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { 
@@ -14,7 +14,9 @@ import {
   Store,
   BarChart3,
   Activity,
-  Clock
+  Clock,
+  Plus,
+  X
 } from "lucide-react";
 import { HeroMetric, MetricCard } from "@/components/ui/metric-card";
 import { GlassCard, GlassCardHeader, GlassCardTitle } from "@/components/ui/glass-card";
@@ -24,7 +26,14 @@ import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, 
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { EnergyCredit, Fleet, CreditListing, CreditTransaction, MarketplaceStats } from "@shared/schema";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import type { EnergyCredit, Fleet, CreditListing, CreditTransaction, MarketplaceStats, InsertCreditListing, InsertCreditTransaction } from "@shared/schema";
 
 const creditTypeConfig = {
   "off-peak-bonus": {
@@ -53,6 +62,17 @@ const creditTypeConfig = {
 export default function EnergyCredits() {
   const [selectedFleetId, setSelectedFleetId] = useState<string | null>(null);
   const [marketplaceTab, setMarketplaceTab] = useState<string>("orderbook");
+  const [sellDialogOpen, setSellDialogOpen] = useState(false);
+  const [buyDialogOpen, setBuyDialogOpen] = useState(false);
+  const [selectedListing, setSelectedListing] = useState<CreditListing | null>(null);
+  
+  const [sellForm, setSellForm] = useState({
+    creditType: "off-peak-bonus" as "off-peak-bonus" | "green-energy" | "efficiency-bonus",
+    quantity: "",
+    pricePerCredit: "",
+  });
+  
+  const { toast } = useToast();
 
   const { data: fleets, isLoading: fleetsLoading } = useQuery<Fleet[]>({
     queryKey: ["/api/fleets"],
@@ -73,6 +93,93 @@ export default function EnergyCredits() {
   const { data: marketStats, isLoading: statsLoading } = useQuery<MarketplaceStats>({
     queryKey: ["/api/marketplace/stats"],
   });
+
+  const createListingMutation = useMutation({
+    mutationFn: async (data: InsertCreditListing) => {
+      return apiRequest("POST", "/api/marketplace/listings", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/marketplace/listings"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/marketplace/stats"] });
+      setSellDialogOpen(false);
+      setSellForm({ creditType: "off-peak-bonus", quantity: "", pricePerCredit: "" });
+      toast({ title: "Listing Created", description: "Your credits are now listed for sale on the marketplace." });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to create listing. Please try again.", variant: "destructive" });
+    },
+  });
+
+  const createTransactionMutation = useMutation({
+    mutationFn: async (data: InsertCreditTransaction) => {
+      return apiRequest("POST", "/api/marketplace/transactions", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/marketplace/transactions"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/marketplace/listings"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/marketplace/stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/credits"] });
+      setBuyDialogOpen(false);
+      setSelectedListing(null);
+      toast({ title: "Purchase Complete", description: "Credits have been added to your account." });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to complete purchase. Please try again.", variant: "destructive" });
+    },
+  });
+
+  const handleSellSubmit = () => {
+    const selectedFleet = fleets?.[0];
+    if (!selectedFleet) return;
+    
+    const quantity = parseInt(sellForm.quantity);
+    const pricePerCredit = parseFloat(sellForm.pricePerCredit);
+    
+    if (isNaN(quantity) || quantity <= 0) {
+      toast({ title: "Invalid Quantity", description: "Please enter a valid quantity.", variant: "destructive" });
+      return;
+    }
+    if (isNaN(pricePerCredit) || pricePerCredit <= 0) {
+      toast({ title: "Invalid Price", description: "Please enter a valid price.", variant: "destructive" });
+      return;
+    }
+    
+    createListingMutation.mutate({
+      fleetId: selectedFleet.id,
+      fleetName: selectedFleet.name,
+      orderType: "sell",
+      creditType: sellForm.creditType,
+      quantity,
+      pricePerCredit,
+      status: "open",
+      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+    });
+  };
+
+  const handleBuyConfirm = () => {
+    if (!selectedListing) return;
+    const buyerFleet = fleets?.[0];
+    if (!buyerFleet) return;
+    
+    createTransactionMutation.mutate({
+      buyerFleetId: buyerFleet.id,
+      buyerFleetName: buyerFleet.name,
+      sellerFleetId: selectedListing.fleetId,
+      sellerFleetName: selectedListing.fleetName,
+      creditType: selectedListing.creditType,
+      quantity: selectedListing.quantity,
+      pricePerCredit: selectedListing.pricePerCredit,
+      totalAmount: selectedListing.quantity * selectedListing.pricePerCredit,
+      status: "confirmed",
+      buyerListingId: null,
+      sellerListingId: selectedListing.id,
+    });
+  };
+
+  const openBuyDialog = (listing: CreditListing) => {
+    setSelectedListing(listing);
+    setBuyDialogOpen(true);
+  };
 
   const totalCredits = credits?.reduce((sum, c) => sum + c.creditsEarned, 0) || 0;
   
@@ -417,14 +524,24 @@ export default function EnergyCredits() {
           transition={{ delay: 0.3 }}
           className="mt-8"
         >
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-500/30 to-emerald-500/30 flex items-center justify-center">
-              <Store className="w-5 h-5 text-cyan-400" />
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-500/30 to-emerald-500/30 flex items-center justify-center">
+                <Store className="w-5 h-5 text-cyan-400" />
+              </div>
+              <div>
+                <h2 className="text-2xl font-bold text-white">ONDC Marketplace</h2>
+                <p className="text-sm text-white/50">Trade energy credits with other fleets</p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-2xl font-bold text-white">ONDC Marketplace</h2>
-              <p className="text-sm text-white/50">Trade energy credits with other fleets</p>
-            </div>
+            <Button 
+              onClick={() => setSellDialogOpen(true)}
+              className="bg-emerald-500 hover:bg-emerald-600 text-white"
+              data-testid="button-sell-credits"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Sell Credits
+            </Button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6">
@@ -517,6 +634,7 @@ export default function EnergyCredits() {
                         <GlassTableCell isHeader>Price/Credit</GlassTableCell>
                         <GlassTableCell isHeader>Total</GlassTableCell>
                         <GlassTableCell isHeader>Status</GlassTableCell>
+                        <GlassTableCell isHeader>Action</GlassTableCell>
                       </GlassTableRow>
                     </GlassTableHeader>
                     <GlassTableBody>
@@ -564,6 +682,19 @@ export default function EnergyCredits() {
                               )}>
                                 {listing.status}
                               </Badge>
+                            </GlassTableCell>
+                            <GlassTableCell>
+                              {listing.orderType === "sell" && listing.status === "open" && (
+                                <Button
+                                  size="sm"
+                                  onClick={() => openBuyDialog(listing)}
+                                  className="bg-cyan-500 hover:bg-cyan-600 text-white"
+                                  data-testid={`button-buy-${listing.id}`}
+                                >
+                                  <ShoppingCart className="w-3 h-3 mr-1" />
+                                  Buy
+                                </Button>
+                              )}
                             </GlassTableCell>
                           </GlassTableRow>
                         );
@@ -646,6 +777,137 @@ export default function EnergyCredits() {
           </GlassCard>
         </motion.div>
       </div>
+
+      <Dialog open={sellDialogOpen} onOpenChange={setSellDialogOpen}>
+        <DialogContent className="bg-slate-900 border border-white/10">
+          <DialogHeader>
+            <DialogTitle className="text-white">Sell Credits</DialogTitle>
+            <DialogDescription className="text-white/60">
+              List your energy credits for sale on the ONDC marketplace.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="creditType" className="text-white">Credit Type</Label>
+              <Select 
+                value={sellForm.creditType} 
+                onValueChange={(value: "off-peak-bonus" | "green-energy" | "efficiency-bonus") => 
+                  setSellForm(prev => ({ ...prev, creditType: value }))
+                }
+              >
+                <SelectTrigger className="bg-white/5 border-white/20 text-white" data-testid="select-credit-type">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-800 border-white/20">
+                  <SelectItem value="off-peak-bonus">Off-Peak Bonus</SelectItem>
+                  <SelectItem value="green-energy">Green Energy</SelectItem>
+                  <SelectItem value="efficiency-bonus">Efficiency Bonus</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="quantity" className="text-white">Quantity</Label>
+              <Input
+                id="quantity"
+                type="number"
+                placeholder="Enter number of credits"
+                value={sellForm.quantity}
+                onChange={(e) => setSellForm(prev => ({ ...prev, quantity: e.target.value }))}
+                className="bg-white/5 border-white/20 text-white"
+                data-testid="input-quantity"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="price" className="text-white">Price per Credit (₹)</Label>
+              <Input
+                id="price"
+                type="number"
+                step="0.01"
+                placeholder="Enter price per credit"
+                value={sellForm.pricePerCredit}
+                onChange={(e) => setSellForm(prev => ({ ...prev, pricePerCredit: e.target.value }))}
+                className="bg-white/5 border-white/20 text-white"
+                data-testid="input-price"
+              />
+            </div>
+            {sellForm.quantity && sellForm.pricePerCredit && (
+              <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
+                <div className="text-sm text-white/60">Total Value</div>
+                <div className="text-xl font-bold text-emerald-400">
+                  ₹{(parseFloat(sellForm.quantity || "0") * parseFloat(sellForm.pricePerCredit || "0")).toFixed(2)}
+                </div>
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setSellDialogOpen(false)} data-testid="button-cancel-sell">
+              Cancel
+            </Button>
+            <Button 
+              onClick={handleSellSubmit} 
+              disabled={createListingMutation.isPending}
+              className="bg-emerald-500 hover:bg-emerald-600"
+              data-testid="button-confirm-sell"
+            >
+              {createListingMutation.isPending ? "Creating..." : "List for Sale"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={buyDialogOpen} onOpenChange={setBuyDialogOpen}>
+        <DialogContent className="bg-slate-900 border border-white/10">
+          <DialogHeader>
+            <DialogTitle className="text-white">Confirm Purchase</DialogTitle>
+            <DialogDescription className="text-white/60">
+              You are about to purchase credits from {selectedListing?.fleetName}.
+            </DialogDescription>
+          </DialogHeader>
+          {selectedListing && (
+            <div className="space-y-4 py-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-3 rounded-lg bg-white/5">
+                  <div className="text-sm text-white/60">Credit Type</div>
+                  <div className="font-semibold text-white">
+                    {creditTypeConfig[selectedListing.creditType].label}
+                  </div>
+                </div>
+                <div className="p-3 rounded-lg bg-white/5">
+                  <div className="text-sm text-white/60">Quantity</div>
+                  <div className="font-semibold text-white">{selectedListing.quantity}</div>
+                </div>
+                <div className="p-3 rounded-lg bg-white/5">
+                  <div className="text-sm text-white/60">Price per Credit</div>
+                  <div className="font-semibold text-cyan-400">₹{selectedListing.pricePerCredit.toFixed(2)}</div>
+                </div>
+                <div className="p-3 rounded-lg bg-cyan-500/10 border border-cyan-500/30">
+                  <div className="text-sm text-white/60">Total Cost</div>
+                  <div className="text-xl font-bold text-cyan-400">
+                    ₹{(selectedListing.quantity * selectedListing.pricePerCredit).toFixed(2)}
+                  </div>
+                </div>
+              </div>
+              <div className="p-3 rounded-lg bg-white/5">
+                <div className="text-sm text-white/60">Seller</div>
+                <div className="font-semibold text-white">{selectedListing.fleetName}</div>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setBuyDialogOpen(false)} data-testid="button-cancel-buy">
+              Cancel
+            </Button>
+            <Button 
+              onClick={handleBuyConfirm} 
+              disabled={createTransactionMutation.isPending}
+              className="bg-cyan-500 hover:bg-cyan-600"
+              data-testid="button-confirm-buy"
+            >
+              {createTransactionMutation.isPending ? "Processing..." : "Confirm Purchase"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
